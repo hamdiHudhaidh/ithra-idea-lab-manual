@@ -7,11 +7,11 @@
 
   const PAGES = [
     { id: "quick-start", label: "Quick Start" },
-    { id: "identity", label: "Identity & Strategy" },
-    { id: "floor-map", label: "Knowledge Tower Floor Map" },
-    { id: "programs", label: "Programs & Eligibility" },
-    { id: "operations", label: "Operations & Forms Timeline" },
-    { id: "ip-governance", label: "IP, Ownership & Governance" },
+    { id: "identity", label: "Identity" },
+    { id: "floor-map", label: "Floor Map" },
+    { id: "programs", label: "Programs" },
+    { id: "operations", label: "Operations" },
+    { id: "ip-governance", label: "IP & Governance" },
   ];
 
   /* ---------------- tiny DOM helper ---------------- */
@@ -285,167 +285,228 @@
     return { ul, progress };
   }
 
-  /* =========================================================
-     Page 1 — Quick Start
-     ========================================================= */
 
-  function leadFeature() {
+  /* ===== Minimal renderers ===== */
+
+  /* ---------------- Riso editorial icons (48×48, line + spot ink) ---------------- */
+  const K = "#1A1A1D", C = "#0058B8", O = "#FF5428", Y = "#F5C400", T = "#00838A";
+  const P = (d, extra) => ["path", Object.assign({ d, fill: "none", stroke: K, "stroke-width": 2.2, "stroke-linecap": "round", "stroke-linejoin": "round" }, extra || {})];
+  const F = (d, fill, extra) => ["path", Object.assign({ d, fill, class: "ov" }, extra || {})];
+  const CI = (cx, cy, r, extra) => ["circle", Object.assign({ cx, cy, r, fill: "none", stroke: K, "stroke-width": 2.2 }, extra || {})];
+  const CF = (cx, cy, r, fill, extra) => ["circle", Object.assign({ cx, cy, r, fill, class: "ov" }, extra || {})];
+  const R = (x, y, w, hh, extra) => ["rect", Object.assign({ x, y, width: w, height: hh, fill: "none", stroke: K, "stroke-width": 2.2 }, extra || {})];
+  const RF = (x, y, w, hh, fill, extra) => ["rect", Object.assign({ x, y, width: w, height: hh, fill, class: "ov" }, extra || {})];
+  const L = (x1, y1, x2, y2, extra) => ["line", Object.assign({ x1, y1, x2, y2, stroke: K, "stroke-width": 2.2, "stroke-linecap": "round" }, extra || {})];
+
+  const ICONS = {
+    person: [CF(30, 14, 9, Y), CI(22, 16, 7), P("M9 40c0-8 6-13 13-13s13 5 13 13")],
+    program: [RF(10, 12, 22, 28, O, { opacity: .85 }), R(14, 8, 22, 30), L(19, 17, 31, 17), L(19, 23, 31, 23), L(19, 29, 27, 29)],
+    partner: [CF(19, 24, 12, C, { opacity: .85 }), CF(30, 24, 12, Y), CI(19, 24, 12), CI(30, 24, 12)],
+    legal: [RF(8, 8, 14, 32, O, { opacity: .8 }), L(24, 8, 24, 40), L(16, 12, 34, 12), L(16, 12, 11, 24), L(16, 12, 21, 24), P("M11 24a5 5 0 0 0 10 0"), L(34, 12, 29, 24), L(34, 12, 39, 24), P("M29 24a5 5 0 0 0 10 0"), L(18, 40, 30, 40)],
+    purpose: [RF(8, 10, 16, 28, T, { opacity: .55 }), P("M24 12c-4-3-9-3-14-2v26c5-1 10-1 14 2 4-3 9-3 14-2V10c-5-1-10-1-14 2z"), L(24, 12, 24, 38)],
+    approval: [RF(12, 10, 26, 26, Y), R(9, 8, 24, 28), P("M14 27l5 5 9-11"), CI(35, 35, 6, { fill: O, stroke: K })],
+    mission: [CF(24, 24, 15, O, { opacity: .85 }), CI(24, 24, 16), CI(24, 24, 9), CI(24, 24, 2.5, { fill: K }), L(24, 24, 37, 11), P("M33 10h5v5")],
+    vision: [CF(30, 22, 11, C, { opacity: .5 }), P("M5 24c6-10 12-14 19-14s13 4 19 14c-6 10-12 14-19 14S11 34 5 24z"), CI(24, 24, 6, { fill: K })],
+    history: [RF(10, 12, 28, 26, Y), R(8, 10, 30, 28), L(8, 18, 38, 18), L(15, 6, 15, 13), L(31, 6, 31, 13), CI(25, 28, 5), L(25, 25, 25, 28), L(25, 28, 28, 30)],
+    priority: [CF(27, 26, 14, T, { opacity: .6 }), P("M24 6l5.5 11.5L42 19l-9 8.8 2.1 12.4L24 34.3 12.9 40.2 15 27.8 6 19l12.5-1.5z")],
+    talent: [CF(18, 16, 7, O), CI(18, 17, 6), P("M7 39c0-7 5-11 11-11s11 4 11 11"), CI(33, 18, 5), P("M30 29c6 0 11 4 11 10")],
+    content: [RF(10, 10, 22, 26, C, { opacity: .6 }), R(13, 8, 24, 30), P("M31 8v10l-4-3-4 3V8"), L(18, 26, 32, 26), L(18, 31, 28, 31)],
+    guidelines: [CF(9, 12, 3, O), CF(9, 24, 3, C), CF(9, 36, 3, T), L(17, 12, 40, 12), L(17, 24, 40, 24), L(17, 36, 34, 36)],
+    library: [RF(8, 10, 8, 28, O), R(8, 10, 8, 28), R(16, 10, 7, 28), RF(25, 12, 7, 26, C, { opacity: .7 }), P("M25 12l7-2 6 27-7 2z"), L(6, 40, 42, 40)],
+    storage: [RF(9, 16, 30, 22, Y), R(9, 16, 30, 22), P("M7 10h34v6H7z"), L(20, 24, 28, 24)],
+    makers: [RF(10, 30, 28, 8, O, { opacity: .8 }), P("M30 8l10 10-5 5-10-10z"), L(27, 16, 12, 31), R(8, 38, 32, 3)],
+    office: [R(8, 24, 32, 4), L(12, 28, 12, 40), L(36, 28, 36, 40), RF(16, 10, 16, 12, T, { opacity: .7 }), R(16, 10, 16, 12), L(24, 22, 24, 24)],
+    exhibition: [RF(10, 10, 28, 24, C, { opacity: .55 }), R(8, 8, 32, 26), P("M11 30l8-10 6 6 5-5 7 9"), CF(30, 15, 3.5, Y), L(18, 34, 14, 42), L(30, 34, 34, 42)],
+    immersive: [RF(8, 18, 32, 18, T, { opacity: .6 }), P("M8 18h32v14c0 3-3 5-6 5-4 0-5-5-10-5s-6 5-10 5c-3 0-6-2-6-5z"), CI(17, 26, 3.5), CI(31, 26, 3.5), P("M18 12l6-4 6 4")],
+    think: [RF(10, 10, 28, 20, Y), P("M8 10h32v20H22l-8 8v-8H8z"), CF(17, 20, 2, K), CF(24, 20, 2, K), CF(31, 20, 2, K)],
+    print: [RF(10, 8, 28, 12, C, { opacity: .6 }), R(12, 6, 24, 12), R(6, 18, 36, 16), RF(12, 28, 24, 14, O, { opacity: .8 }), R(12, 28, 24, 14), L(17, 34, 31, 34), CF(36, 23, 2, K)],
+    societies: [CF(24, 14, 6, O), CI(24, 15, 5.5), CI(11, 19, 4.5), CI(37, 19, 4.5), P("M14 38c0-6 4-10 10-10s10 4 10 10"), P("M3 36c0-5 3-8 8-8"), P("M45 36c0-5-3-8-8-8")],
+    workshop: [RF(8, 32, 32, 7, Y), P("M14 34L30 10l6 4-16 24z"), L(30, 10, 36, 14), CI(12, 14, 5), L(12, 9, 12, 19), L(7, 14, 17, 14)],
+    designweek: [RF(9, 13, 30, 26, O, { opacity: .75 }), R(8, 11, 32, 28), L(8, 19, 40, 19), L(15, 7, 15, 14), L(33, 7, 33, 14), P("M24 23l2 4 4.5.5-3.3 3 1 4.5-4.2-2.3-4.2 2.3 1-4.5-3.3-3 4.5-.5z")],
+    challenge: [CF(14, 10, 8, C, { opacity: .7 }), P("M14 8v32"), P("M14 10h22l-5 7 5 7H14"), L(8, 40, 22, 40)],
+    factory: [RF(8, 22, 32, 18, T, { opacity: .6 }), P("M8 40V22l10 6v-6l10 6v-6l12 6v12z"), R(30, 8, 5, 14)],
+    community: [CF(24, 26, 14, Y), P("M24 40s-13-8-13-18a7 7 0 0 1 13-3 7 7 0 0 1 13 3c0 10-13 18-13 18z")],
+    attendance: [RF(10, 10, 26, 30, C, { opacity: .5 }), R(12, 8, 26, 32), R(18, 5, 14, 6), P("M17 22l3 3 6-6"), L(29, 23, 34, 23), P("M17 32l3 3 6-6"), L(29, 33, 34, 33)],
+    tier1: [CF(24, 20, 12, Y), CI(24, 20, 12), P("M24 13l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z"), P("M17 30l-3 12 10-5 10 5-3-12")],
+    tier2: [RF(8, 18, 32, 20, O, { opacity: .7 }), R(8, 18, 32, 20), P("M18 18v-6h12v6"), L(8, 27, 40, 27), R(21, 24, 6, 6)],
+    tier3: [CF(24, 24, 14, T, { opacity: .65 }), CI(24, 24, 15), CI(24, 24, 8), P("M24 19v10M21 22h5a2 2 0 0 1 0 4h-4a2 2 0 0 0 0 4h5")],
+    conduct: [RF(10, 8, 28, 32, C, { opacity: .45 }), P("M24 6l15 5v11c0 10-6 17-15 20C15 39 9 32 9 22V11z"), P("M17 24l5 5 9-10")],
+    volunteers: [CF(33, 30, 9, O, { opacity: .8 }), CI(20, 15, 6), P("M9 38c0-7 5-11 11-11 4 0 7 2 9 5"), L(33, 25, 33, 35), L(28, 30, 38, 30)],
+    catering: [RF(8, 32, 32, 5, Y), P("M10 30a14 14 0 0 1 28 0z"), L(6, 36, 42, 36), CI(24, 14, 2, { fill: K })],
+    gate: [RF(8, 12, 32, 24, T, { opacity: .5 }), R(8, 12, 32, 24), CI(18, 22, 4), P("M12 32c0-4 3-6 6-6s6 2 6 6"), L(28, 21, 35, 21), L(28, 27, 35, 27)],
+    consent: [RF(10, 8, 24, 32, O, { opacity: .55 }), R(11, 7, 24, 32), L(16, 16, 30, 16), L(16, 22, 30, 22), P("M16 31c3-4 6 2 9-2s4 1 6-1")],
+    registration: [RF(10, 8, 28, 32, Y), R(11, 8, 26, 32), R(18, 5, 12, 6), CI(24, 20, 4), P("M17 31c1-4 4-6 7-6s6 2 7 6")],
+    docs: [RF(12, 10, 24, 30, C, { opacity: .5 }), P("M12 6h16l8 8v28H12z"), P("M28 6v8h8"), L(17, 22, 31, 22), L(17, 28, 31, 28), L(17, 34, 26, 34)],
+    safety: [RF(8, 22, 32, 8, Y), P("M10 30v-4a14 14 0 0 1 28 0v4z"), R(7, 30, 34, 5), L(24, 12, 24, 20)],
+    outcome: [RF(10, 30, 28, 10, O, { opacity: .7 }), R(10, 30, 28, 10), P("M24 6v17"), P("M17 17l7 7 7-7")],
+    collection: [RF(9, 14, 30, 26, T, { opacity: .55 }), P("M8 16l16-8 16 8-16 8z"), P("M8 16v22l16 6 16-6V16"), L(24, 24, 24, 44)],
+    checklist: [RF(8, 8, 14, 14, Y), R(8, 8, 13, 13), P("M11 14l3 3 5-6"), L(27, 14, 40, 14), R(8, 27, 13, 13), P("M11 33l3 3 5-6"), L(27, 33, 40, 33)],
+    ownership: [CF(30, 18, 8, O, { opacity: .85 }), CI(19, 19, 8), P("M25 25l14 14"), L(34, 34, 38, 30), L(30, 30, 34, 26)],
+    credit: [RF(10, 8, 28, 24, C, { opacity: .5 }), R(9, 7, 30, 24), L(24, 31, 24, 36), CF(24, 39, 4, Y), P("M15 19l6-6 6 6 6-6")],
+    individual: [CF(30, 14, 8, Y), CI(24, 15, 7), P("M11 40c0-8 6-13 13-13s13 5 13 13")],
+    workshopproj: [RF(8, 12, 32, 22, T, { opacity: .5 }), R(8, 12, 32, 22), CI(17, 23, 4), CI(30, 23, 4), L(8, 40, 40, 40)],
+    external: [RF(26, 10, 14, 28, O, { opacity: .6 }), P("M26 8h14v32H26"), L(6, 24, 32, 24), P("M26 18l6 6-6 6")],
+    audience: [CF(14, 16, 6, C, { opacity: .7 }), CI(14, 17, 5), CI(24, 14, 5), CI(34, 17, 5), P("M6 38c0-6 4-10 8-10"), P("M16 38c0-7 3-11 8-11s8 4 8 11"), P("M34 28c4 0 8 4 8 10")],
+    standards: [RF(10, 8, 28, 32, Y), R(10, 8, 28, 32), P("M24 14l7 3v6c0 5-3 8-7 10-4-2-7-5-7-10v-6z"), L(16, 36, 32, 36)],
+    comms: [RF(8, 14, 32, 22, C, { opacity: .5 }), R(7, 12, 34, 24), P("M7 13l17 13 17-13"), CF(38, 34, 5, O)],
+    governance: [RF(8, 36, 32, 4, T, { opacity: .7 }), P("M6 17L24 7l18 10z"), L(11, 21, 11, 34), L(19, 21, 19, 34), L(29, 21, 29, 34), L(37, 21, 37, 34), L(6, 40, 42, 40)],
+    cycle: [CF(30, 30, 10, Y), P("M38 24a14 14 0 1 1-4-10"), P("M38 8v8h-8")],
+    sharing: [CF(34, 12, 5, O), CI(12, 24, 5), CI(34, 12, 5), CI(34, 36, 5), L(16, 21, 30, 14), L(16, 27, 30, 34)],
+    onboarding: [CF(16, 14, 7, C, { opacity: .7 }), CI(18, 15, 6), P("M7 38c0-7 5-11 11-11s11 4 11 11"), L(36, 16, 36, 30), L(29, 23, 43, 23)],
+    validity: [CF(24, 24, 14, T, { opacity: .6 }), CI(24, 24, 15), P("M16 24l6 6 11-12")],
+  };
+  function icon(name) {
+    const svg = s("svg", { class: "ico", viewBox: "0 0 48 48", "aria-hidden": "true", focusable: "false" });
+    for (const [tag, attrs] of ICONS[name] || ICONS.docs) svg.append(s(tag, attrs));
+    return svg;
+  }
+
+  /* ---------------- Minimal tile: icon + short header (+ tiny tag) ---------------- */
+  function tile({ ic, title, tag, onclick, cls, id, dataset, label }) {
+    const b = h("button", { type: "button", class: "tile" + (cls ? " " + cls : ""), id, "aria-haspopup": "dialog",
+      "aria-label": label || (title + (tag ? " · " + tag : "")), onclick },
+      h("span", { class: "tile-ico", "aria-hidden": "true" }, icon(ic)),
+      h("span", { class: "tile-title", text: title }),
+      tag && h("span", { class: "tile-tag", text: tag }));
+    if (dataset) Object.assign(b.dataset, dataset);
+    return b;
+  }
+  function pageHead(id, num, title) {
+    return h("header", { class: "page-head" },
+      h("span", { class: "page-num", "aria-hidden": "true", text: String(num).padStart(2, "0") }),
+      h("h1", { class: "page-title", id: "title-" + id, tabindex: "-1", text: title }));
+  }
+  const groupLabel = (text) => h("p", { class: "group-label" }, h("span", { text }));
+
+  /* ---------------- Checklists rendered inside the popup ---------------- */
+  const mChecklistState = {};
+  function checklistNode(key, items, detailOf) {
+    mChecklistState[key] = mChecklistState[key] || new Set();
+    const done = mChecklistState[key];
+    const progress = h("p", { class: "check-progress" });
+    const update = () => { progress.textContent = done.size + " of " + items.length + " checked"; };
+    const ul = h("ul", { class: "checklist" });
+    for (const it of items) {
+      const cb = h("input", { type: "checkbox", id: "mcb-" + it.id, "aria-label": "Mark as done: " + it.text });
+      cb.checked = done.has(it.id);
+      cb.addEventListener("change", () => { cb.checked ? done.add(it.id) : done.delete(it.id); update(); });
+      const detail = h("div", { class: "check-detail", id: "det-" + it.id, hidden: true }, detailOf(it));
+      const btn = h("button", { type: "button", class: "check-open", "aria-expanded": "false", "aria-controls": detail.id },
+        h("span", { class: "check-text", text: it.text }), h("span", { class: "check-caret", "aria-hidden": "true", text: "+" }));
+      btn.addEventListener("click", () => {
+        const open = btn.getAttribute("aria-expanded") === "true";
+        btn.setAttribute("aria-expanded", String(!open));
+        detail.hidden = open;
+        btn.querySelector(".check-caret").textContent = open ? "+" : "−";
+      });
+      ul.append(h("li", null, h("div", { class: "check-row" }, h("span", { class: "check-wrap" }, cb), btn), detail));
+    }
+    update();
+    return h("div", { class: "modal-checklist" }, progress, ul);
+  }
+
+  function approvalNode() {
     const d = D.doc;
-    const index = h("nav", { class: "lead-index", "aria-label": "Manual contents" },
-      h("p", { class: "lead-label", text: "In this issue · Contents" }),
-      h("ol", null, d.contents.map((c, i) => {
-        const target = CONTENTS_ROUTES[i] || "quick-start";
-        return h("li", null, h("a", { href: "#" + target }, h("span", { class: "idx", text: String(i + 1).padStart(2, "0") }), h("span", { text: c })));
-      })));
-    const figure = h("figure", { class: "lead-figure" }, risoLeadArt(),
-      h("figcaption", { class: "lead-caption" },
-        h("span", null, h("span", { class: "cap-bar", "aria-hidden": "true" }), d.unit),
-        h("span", { text: "Issue " + d.year })));
-    const sw = h("div", { class: "swatches", "aria-hidden": "true" },
-      ["#0058B8", "#FF5428", "#F5C400", "#00838A", "#1A1A1D"].map((c) => h("i", { style: "background:" + c })));
-    const rail = h("aside", { class: "lead-rail", "aria-label": "Edition" },
-      h("p", { class: "lead-label", text: "Riso edition · Spot inks" }), sw,
-      h("div", { class: "rail-lines" },
-        h("div", null, h("span", { class: "k", text: "Organization" }), d.org),
-        h("div", null, h("span", { class: "k", text: "Issue date" }), d.issueDate),
-        h("div", null, h("span", { class: "k", text: "Status" }), "Revision " + d.revision + " · " + d.status)),
-      h("div", { class: "rail-box" }, h("p", { text: d.footer })),
-      h("div", { class: "rail-emblem" }, h("div", null, h("span", { class: "ring", "aria-hidden": "true" }), h("span", { class: "est", text: "Ithra · Est. 2018" }))));
-    return h("div", { class: "lead" }, index, figure, rail);
-  }
-  // Contents entries (from the manual) mapped to the page that covers them.
-  const CONTENTS_ROUTES = ["quick-start", "quick-start", "identity", "identity", "ip-governance",
-    "programs", "operations", "ip-governance", "ip-governance", "floor-map"];
-
-  function renderQuickStart() {
-    const root = $("#page-quick-start");
-    root.replaceChildren(
-      pageHead("quick-start", 1, "Quick Start",
-        "Start here. Choose the card that matches what you are doing to see the key steps and rules, or jump straight to the page you need. Source: " + D.doc.title + " (" + D.doc.year + ", " + D.doc.status + ")."),
-      leadFeature(),
-      section("Choose your role", null,
-        h("div", { class: "grid grid-4" }, D.roles.map((r, i) => card({
-          visual: true, kicker: "Role " + (i + 1), title: r.title, text: r.summary, onclick: () => openRole(r) })))),
-      section("About this manual", null,
-        h("div", { class: "grid grid-2" },
-          h("button", { type: "button", class: "block", style: "text-align:left;cursor:pointer", "aria-haspopup": "dialog",
-            onclick: () => openModal({ kicker: "Section 1", title: "Policy Manual Purpose", sections: [{ text: D.purpose }] }) },
-            h("h3", { class: "block-title", text: "1. Policy Manual Purpose" }), h("p", { text: D.purpose }), h("span", { class: "card-action", text: "View details" })),
-          h("button", { type: "button", class: "block", style: "text-align:left;cursor:pointer", "aria-haspopup": "dialog",
-            onclick: () => openModal({ kicker: "Section 2", title: "Policy Manual Statement", sections: [{ text: D.statement }] }) },
-            h("h3", { class: "block-title", text: "2. Policy Manual Statement" }), h("p", { text: D.statement }), h("span", { class: "card-action", text: "View details" })))),
-      approvalDrawer());
-  }
-
-  function openRole(r) {
-    openModal({
-      kicker: "Quick Start · Role", title: r.title,
-      sections: [{ title: "Quick-start checklist", list: r.checklist }, { title: "Key rules from the manual", list: r.rules }],
-      jumps: r.jumps,
-    });
-  }
-
-  function approvalDrawer() {
-    const d = D.doc;
-    const panel = h("div", { class: "drawer-panel", id: "approval-panel", hidden: true });
-    const icon = h("span", { class: "drawer-icon", "aria-hidden": "true", text: "+" });
-    const toggle = h("button", { type: "button", class: "drawer-toggle", id: "approval-toggle", "aria-expanded": "false", "aria-controls": "approval-panel" },
-      h("span", null, h("span", { class: "drawer-kicker", text: "Document control · " + d.title + " " + d.year }), "Approval Sheet"), icon);
-    toggle.addEventListener("click", () => {
-      const open = toggle.getAttribute("aria-expanded") === "true";
-      toggle.setAttribute("aria-expanded", String(!open));
-      panel.hidden = open;
-      icon.textContent = open ? "+" : "−";
-    });
-
     const meta = h("dl", { class: "doc-meta" });
     [["Document", d.title + " " + d.year], ["Organization / Unit", d.org + " · " + d.unit],
      ["Processes Number", d.processNumber + " — placeholder in manual"], ["Revision No.", d.revision],
      ["Issue Date", d.issueDate], ["Effective Date", d.effectiveDate], ["Status", d.status], ["Classification", d.footer]
     ].forEach(([k, v]) => meta.append(h("div", null, h("dt", { text: k }), h("dd", null, val(v)))));
-
     const table = h("table", { class: "table" },
       h("thead", null, h("tr", null, ["Step", "Role", "Name, Position", "Signature", "Date"].map((t) => h("th", { scope: "col", text: t })))),
       h("tbody", null, d.approvalSheet.map((r, i) => h("tr", null,
         h("td", { text: String(i + 1) }), h("td", null, h("strong", { text: r.role }), h("br"), r.by),
         h("td", { class: "ns", text: "Blank in manual" }), h("td", { class: "ns", text: "Blank in manual" }), h("td", { class: "ns", text: "Blank in manual" })))));
-
-    panel.append(meta, h("div", { class: "table-wrap" }, table),
+    return h("div", { class: "approval-node" }, meta, h("div", { class: "table-wrap" }, table),
       h("p", { style: "margin-top:12px", text: d.processOwner }),
       h("p", { class: "section-note", style: "margin-top:4px", text: d.processOwnerExample }),
-      h("h3", { class: "block-title", style: "margin-top:16px", text: "Contents" }), list(d.contents));
-    return h("div", { class: "drawer", id: "approval-drawer" }, toggle, panel);
+      h("h3", { class: "block-title", style: "margin-top:16px", text: "Contents" }),
+      h("ol", { class: "list-plain" }, d.contents.map((c) => h("li", null, c))));
   }
 
-  /* =========================================================
-     Page 2 — Identity & Strategy
-     ========================================================= */
+  /* ---------------- Page 1 — Quick Start ---------------- */
+  const ROLE_ICONS = { "role-new-member": "person", "role-running": "program", "role-partner": "partner", "role-legal": "legal" };
+  function openRole(r) {
+    openModal({ kicker: "Quick Start · Role", title: r.title,
+      sections: [{ text: r.summary }, { title: "Quick-start checklist", list: r.checklist }, { title: "Key rules from the manual", list: r.rules }],
+      jumps: r.jumps });
+  }
+  function renderQuickStart() {
+    const sw = h("div", { class: "swatches", "aria-hidden": "true" },
+      ["#0058B8", "#FF5428", "#F5C400", "#00838A", "#1A1A1D"].map((c) => h("i", { style: "background:" + c })));
+    $("#page-quick-start").replaceChildren(
+      pageHead("quick-start", 1, "Quick Start"),
+      h("div", { class: "qs" },
+        h("figure", { class: "qs-figure" }, risoLeadArt()),
+        h("div", { class: "qs-side" },
+          h("div", { class: "tiles tiles-roles" }, D.roles.map((r) => tile({ ic: ROLE_ICONS[r.id], title: r.title, onclick: () => openRole(r) }))),
+          h("div", { class: "tiles tiles-about" },
+            tile({ ic: "purpose", title: "Purpose & Statement", onclick: () => openModal({ kicker: "Sections 1–2", title: "Purpose & Statement",
+              sections: [{ title: "1. Policy Manual Purpose", text: D.purpose }, { title: "2. Policy Manual Statement", text: D.statement }] }) }),
+            tile({ ic: "approval", title: "Approval Sheet", onclick: () => openModal({ kicker: "Document control · " + D.doc.title + " " + D.doc.year,
+              title: "Approval Sheet", sections: [{ node: approvalNode() }] }) })),
+          sw)));
+  }
+
+  /* ---------------- Page 2 — Identity & Strategy ---------------- */
   function renderIdentity() {
     const I = D.identity;
-    const info = (kicker, title, text, ref) => card({
-      kicker, title, text, onclick: () => openModal({ kicker: ref, title, visual: "Image placeholder", sections: [{ text }] }) });
+    const info = (ic, title, text, ref, tag) => tile({ ic, title, tag, onclick: () => openModal({ kicker: ref, title, sections: [{ text }] }) });
+    const objShort = ["Local Sector & Talent", "Creative Content"];
+    const objIcons = ["talent", "content"];
     $("#page-identity").replaceChildren(
-      pageHead("identity", 2, "Identity & Strategy", "Mission, vision, history and the two strategic objectives of the Idea Lab (section 3)."),
-      section("Mission, Vision & History", null,
-        h("div", { class: "grid grid-3" },
-          info("3.1", "Mission", I.mission, "Section 3.1"),
-          info("3.2", "Vision", I.vision, "Section 3.2"),
-          info("3.3 · Since 2018", "History", I.history, "Section 3.3"))),
-      section("Priority Areas & Strategic Objectives", I.priority,
-        h("div", { class: "grid grid-2" }, I.objectives.map((o) => card({
-          visual: true, kicker: "3.4 · Strategic Objective " + (o === I.objectives[0] ? "1" : "2"),
-          title: o.title.replace(/^Strategic Objective \d:\s*/, ""),
-          text: o.actions.length + " key actions · " + o.proof.length + " proof points",
+      pageHead("identity", 2, "Identity & Strategy"),
+      h("div", { class: "id-wrap" },
+        h("div", { class: "tiles tiles-4" },
+          info("mission", "Mission", I.mission, "Section 3.1"),
+          info("vision", "Vision", I.vision, "Section 3.2"),
+          info("history", "History · 2018", I.history, "Section 3.3"),
+          info("priority", "Priority", I.priority, "Section 3.4 · Priority Areas")),
+        groupLabel("Strategic Objectives"),
+        h("div", { class: "tiles tiles-2" }, I.objectives.map((o, i) => tile({ ic: objIcons[i], title: objShort[i], tag: "Objective " + (i + 1),
+          label: o.title,
           onclick: () => openModal({ kicker: "Section 3.4", title: o.title,
-            sections: [{ title: "Key actions", list: o.actions }, { title: "Proof points (examples)", list: o.proof }] }) })))),
-      section("Policies — Overall Guidelines", "Section 4 · “The Idea Lab will:”",
-        h("button", { type: "button", class: "card", "aria-haspopup": "dialog",
-          onclick: () => openModal({ kicker: "Section 4", title: "Policies — Overall Guidelines", sections: [{ title: "The Idea Lab will", list: I.guidelines }] }) },
-          h("span", { class: "card-text", text: I.guidelines.length + " overall guidelines covering content, copyright, community access, documentation and authorship." }),
-          h("span", { class: "card-action", text: "View all guidelines" }))));
+            sections: [{ title: "Key actions", list: o.actions }, { title: "Proof points (examples)", list: o.proof }] }) }))),
+        h("div", { class: "tiles tiles-1" }, tile({ ic: "guidelines", title: "Overall Guidelines", tag: I.guidelines.length + " guidelines", cls: "tile-wide",
+          onclick: () => openModal({ kicker: "Section 4", title: "Policies — Overall Guidelines", sections: [{ title: "The Idea Lab will", list: I.guidelines }] }) }))));
   }
 
-  /* =========================================================
-     Page 3 — Knowledge Tower Floor Map
-     ========================================================= */
-  function openSpace(s) {
-    const sections = [{ title: "Purpose", text: s.purpose ? s.purpose : undefined, list: s.purpose ? undefined : [] }];
-    if (s.extra) sections.push({ title: s.extra.label, text: s.extra.text });
-    const manual = valText(s.manual);
-    sections.push({ title: "Sub-manual", text: manual === NS ? NS : "Reference: " + manual + " (named in the manual; no link or file is provided in the .docx)." });
-    openModal({
-      kicker: "Level " + s.level + " · Knowledge Tower", title: s.name, visual: "Floor plan / photo placeholder",
-      facts: [["Level", "Level " + s.level + " Knowledge Tower"], ["Age limit", s.age], ["Maximum capacity", s.capacity],
-        ["Working hours", s.hours], ["Sub-manual", s.manual]],
-      sections,
-    });
+  /* ---------------- Page 3 — Knowledge Tower Floor Map ---------------- */
+  const ROOM_ICONS = { "material-library": "library", "storage-room": "storage", "red-room": "makers", "office-area": "office",
+    "show-tank": "exhibition", "immersive-lab": "immersive", "think-tank": "think", "printing-house": "print" };
+  const shortVal = (v) => { const t = v == null ? "" : String(v).trim(); return !t || t === "-" ? "" : t; };
+  function openSpace(sp) {
+    const sections = [{ title: "Purpose", text: sp.purpose ? sp.purpose : undefined, list: sp.purpose ? undefined : [] }];
+    if (sp.extra) sections.push({ title: sp.extra.label, text: sp.extra.text });
+    const manual = shortVal(sp.manual);
+    sections.push({ title: "Sub-manual", text: manual ? "Reference: " + manual + " (named in the manual; no link or file is provided in the .docx)." : NS });
+    sections.push({ title: "Section 10 · All areas", text: "“All listed areas will follow the code of conduct that adheres to maintaining all purchased collections.”" });
+    openModal({ kicker: "Level " + sp.level + " · Knowledge Tower", title: sp.name,
+      facts: [["Level", "Level " + sp.level + " Knowledge Tower"], ["Age limit", sp.age], ["Maximum capacity", sp.capacity],
+        ["Working hours", sp.hours], ["Sub-manual", sp.manual]],
+      sections });
   }
   function renderFloorMap() {
     const levels = [7, 6, 5, 4];
     $("#page-floor-map").replaceChildren(
-      pageHead("floor-map", 3, "Knowledge Tower Floor Map",
-        "Spaces on Levels 4–7 of the Knowledge Tower (section 10). Select a room to see its purpose, age limit, capacity, working hours and sub-manual."),
-      section("Levels 4–7", "Working hours are blank for every space in the manual’s table.",
-        ...levels.map((lv) => h("div", { class: "floor", dataset: { level: String(lv) } },
-          h("div", { class: "floor-label" }, h("strong", { text: "Level " + lv }), h("span", { text: "Knowledge Tower" })),
-          h("div", { class: "floor-rooms" }, D.spaces.filter((s) => s.level === lv).map((s) => card({
-            visual: true, title: s.name,
-            meta: ["Age: " + valText(s.age), "Capacity: " + valText(s.capacity)].join(" · "),
-            onclick: () => openSpace(s) }))))),
-        h("p", { class: "section-note", style: "margin-top:16px",
-          text: "Section 10: “All listed areas will follow the code of conduct that adheres to maintaining all purchased collections.”" })));
+      pageHead("floor-map", 3, "Knowledge Tower Floor Map"),
+      h("div", { class: "tower" }, levels.map((lv) => h("div", { class: "floor", dataset: { level: String(lv) } },
+        h("div", { class: "floor-label" }, h("strong", { text: "L" + lv }), h("span", { text: "Level " + lv })),
+        h("div", { class: "floor-rooms" }, D.spaces.filter((sp) => sp.level === lv).map((sp) =>
+          tile({ ic: ROOM_ICONS[sp.id] || "library", title: sp.name, tag: shortVal(sp.age) || null, cls: "room", dataset: { room: sp.id }, onclick: () => openSpace(sp) })))))));
   }
 
-  /* =========================================================
-     Page 4 — Programs & Eligibility Explorer
-     ========================================================= */
+  /* ---------------- Page 4 — Programs & Eligibility ---------------- */
+  const PROG_ICONS = { "p-societies": "societies", "p-workshops": "workshop", "p-idw": "designweek", "p-challenges": "challenge",
+    "p-immersive": "immersive", "p-factory": "factory", "p-community": "community" };
+  const PROG_SHORT = { "p-immersive": "Immersive Lab Residency" };
   const filters = { age: new Set(), audience: new Set() };
   function openProgram(p) {
     const sections = [{ title: "Description", text: p.desc }];
     if (p.list) sections.push({ title: p.listLabel, list: p.list });
     if (p.sub) sections.push({ title: p.sub.title, text: p.sub.text });
     sections.push({ title: p.eligibilityLabel || "Target audience & eligibility", list: p.eligibility });
-    openModal({ kicker: "Program " + p.num, title: p.name, visual: "Program image placeholder", sections });
+    openModal({ kicker: "Program " + p.num, title: p.name, sections });
   }
   function matchesProgram(p) {
     let okAge = true, okAud = true;
@@ -453,10 +514,13 @@
     if (filters.audience.size) okAud = [...filters.audience].some((a) => a === "ns" ? p.audiences.length === 0 : p.audiences.includes(a));
     return okAge && okAud;
   }
-  function chip(group, f) {
+  const AGE_SHORT = { "3": "3+", "13": "13+", "16": "16+", ns: "N/S" };
+  const AUD_SHORT = { societies: "Societies", youth: "Youth", schools: "Schools", students: "Students", corporate: "Corporate", public: "Public",
+    professionals: "Professionals", emerging: "Emerging", enthusiasts: "Enthusiasts", practitioners: "Practitioners", sponsors: "Sponsors", xr: "XR", ns: "N/S" };
+  function pill(group, f, short) {
     const input = h("input", { type: "checkbox", name: "filter-" + group, value: f.id, id: "f-" + group + "-" + f.id });
     input.addEventListener("change", () => { input.checked ? filters[group].add(f.id) : filters[group].delete(f.id); applyFilters(); });
-    return h("label", { class: "chip", for: "f-" + group + "-" + f.id }, input, h("span", { text: f.label }));
+    return h("label", { class: "chip", for: "f-" + group + "-" + f.id, title: f.label }, input, h("span", { text: short[f.id] || f.label }));
   }
   function applyFilters() {
     const grid = $("#program-grid");
@@ -467,120 +531,139 @@
       el.hidden = !ok;
       if (ok) shown++;
     }
-    $("#filter-count").textContent = "Showing " + shown + " of " + D.programs.length + " programs";
+    $("#filter-count").textContent = shown + " / " + D.programs.length;
     $("#program-empty").hidden = shown !== 0;
   }
+  function openAttendance() {
+    const A = D.attendance;
+    openModal({ kicker: "Attendance & Participation Policy", title: "Attendance Policy",
+      sections: [{ text: A.intro }, { title: "A · General eligibility", list: A.general.map((g) => g.t + ": " + g.d) },
+        { title: "C · Documentation & tracking", list: A.tracking.map((g) => g.t + ": " + g.d) }] });
+  }
   function renderPrograms() {
-    const count = h("p", { class: "filter-count", id: "filter-count", "aria-live": "polite" });
-    const clear = h("button", { type: "button", class: "btn btn-small", id: "clear-filters" }, "Clear filters");
+    const count = h("span", { class: "filter-count", id: "filter-count", "aria-live": "polite" });
+    const clear = h("button", { type: "button", class: "btn btn-small", id: "clear-filters" }, "Reset");
     clear.addEventListener("click", () => {
       filters.age.clear(); filters.audience.clear();
-      document.querySelectorAll('#program-filters input').forEach((i) => { i.checked = false; });
+      document.querySelectorAll("#program-filters input").forEach((i) => { i.checked = false; });
+      const sel = $("#f-audience-select"); if (sel) sel.value = "";
       applyFilters();
     });
-    const filtersBox = h("div", { class: "filters", id: "program-filters" }, h("div", { class: "filters-inner" },
-      h("fieldset", { class: "filter-group" }, h("legend", { text: "Age group" }), h("div", { class: "chips" }, D.ageFilters.map((f) => chip("age", f)))),
-      h("fieldset", { class: "filter-group" }, h("legend", { text: "Audience type" }), h("div", { class: "chips" }, D.audienceFilters.map((f) => chip("audience", f)))),
-      h("div", { class: "filter-bar" }, count, clear)));
-    const grid = h("div", { class: "grid grid-3", id: "program-grid" }, D.programs.map((p) => {
-      const c = card({ visual: true, kicker: "Program " + p.num, title: p.name, text: p.desc,
-        meta: p.eligibility.length ? p.eligibility[0] + (p.num === "6.2" ? " · see details" : "") : h("span", { class: "ns", text: "Eligibility " + NS }),
-        onclick: () => openProgram(p) });
-      c.dataset.program = p.id;
-      return c;
-    }));
-    const empty = h("p", { id: "program-empty", class: "ns", hidden: true, text: "No programs match these filters." });
-
+    const audSel = h("select", { class: "aud-select", id: "f-audience-select", "aria-label": "Audience type" },
+      h("option", { value: "", text: "All audiences" }), D.audienceFilters.map((f) => h("option", { value: f.id, text: AUD_SHORT[f.id] || f.label })));
+    audSel.addEventListener("change", () => { filters.audience.clear(); if (audSel.value) filters.audience.add(audSel.value); applyFilters(); });
+    const filtersBox = h("div", { class: "filters", id: "program-filters" }, audSel,
+      h("div", { class: "filter-group", role: "group", "aria-label": "Age group" }, h("span", { class: "filter-name", text: "Age" }), D.ageFilters.map((f) => pill("age", f, AGE_SHORT))),
+      h("div", { class: "filter-group", role: "group", "aria-label": "Audience type" }, h("span", { class: "filter-name", text: "Audience" }), D.audienceFilters.map((f) => pill("audience", f, AUD_SHORT))),
+      h("div", { class: "filter-bar" }, count, clear));
+    const grid = h("div", { class: "tiles tiles-programs", id: "program-grid" }, D.programs.map((p) =>
+      tile({ ic: PROG_ICONS[p.id], title: PROG_SHORT[p.id] || p.name, tag: p.num, label: p.name, cls: "program", dataset: { program: p.id }, onclick: () => openProgram(p) })));
+    // keep .card-title for compatibility with existing checks
+    grid.querySelectorAll(".tile-title").forEach((t) => t.classList.add("card-title"));
+    const empty = h("p", { id: "program-empty", class: "ns", hidden: true, text: "No programs match." });
+    const tierIcons = ["tier1", "tier2", "tier3"];
+    const tierShort = ["Knowledge Partner", "Execution Partner", "Sponsors"];
     $("#page-programs").replaceChildren(
-      pageHead("programs", 4, "Programs & Eligibility Explorer",
-        "The 7 Idea Lab programs (section 6). Filter by age group or audience type using the eligibility criteria in the Attendance & Participation Policy."),
-      section("Programs", "Filters: within one group a program matches any selected option; age and audience groups combine.",
-        filtersBox, grid, empty),
-      section("Attendance & Participation Policy", D.attendance.intro,
-        h("div", { class: "grid grid-3" }, D.attendance.general.map((g) => card({ kicker: "A · General eligibility", title: g.t, text: g.d,
-          onclick: () => openModal({ kicker: "General Eligibility", title: g.t, sections: [{ text: g.d }] }) }))),
-        h("div", { class: "grid grid-3", style: "margin-top:16px" }, D.attendance.tracking.map((g) => card({ kicker: "C · Documentation & tracking", title: g.t, text: g.d,
-          onclick: () => openModal({ kicker: "Documentation & Tracking", title: g.t, sections: [{ text: g.d }] }) })))),
-      section("Partnership Tiers", "Program Partnership Structure",
-        h("div", { class: "grid grid-3" }, D.partners.map((pt) => card({ visual: true, title: pt.name, text: pt.fields[0][1],
-          onclick: () => openModal({ kicker: "Program Partnership Structure", title: pt.name, facts: pt.fields }) })))),
-      section("Code of Conduct", "D · Attendance & Participation Policy",
-        h("div", { class: "grid grid-4" }, D.conduct.map((c) => card({ title: c.name, text: c.text,
-          onclick: () => openModal({ kicker: "Code of Conduct", title: c.name, sections: [{ text: c.text }] }) })))));
+      pageHead("programs", 4, "Programs & Eligibility"),
+      h("div", { class: "prog-wrap" },
+        filtersBox, grid, empty,
+        h("div", { class: "diamond-rule", "aria-hidden": "true" }, h("span", { text: "◇" })),
+        h("div", { class: "tiles tiles-policies" },
+          tile({ ic: "attendance", title: "Attendance Policy", onclick: openAttendance }),
+          D.partners.map((pt, i) => tile({ ic: tierIcons[i], title: tierShort[i], label: pt.name,
+            onclick: () => openModal({ kicker: "Program Partnership Structure", title: pt.name, facts: pt.fields }) })),
+          tile({ ic: "conduct", title: "Code of Conduct", tag: D.conduct.length + " rules",
+            onclick: () => openModal({ kicker: "D · Attendance & Participation Policy", title: "Code of Conduct",
+              sections: D.conduct.map((c) => ({ title: c.name, text: c.text })) }) }))));
     applyFilters();
   }
 
-  /* =========================================================
-     Page 5 — Operations & Forms Timeline
-     ========================================================= */
+  /* ---------------- Page 5 — Operations & Forms Timeline ---------------- */
+  const OP_SHORT = { "op-volunteers": ["Volunteers", "volunteers", "≥ 5 days"], "op-catering": ["Catering", "catering", "≤ 5 days"],
+    "op-gatepass": ["Gate Pass", "gate", "7.5"], "op-consent": ["Form 05", "consent", "Consent"], "op-registration": ["Registration", "registration", "Prior"],
+    "op-doc-before": ["Documentation", "docs", "8.4"], "op-attendance": ["Attendance", "attendance", null], "op-safety": ["Safety", "safety", null],
+    "op-doc-during": ["Documentation", "docs", "8.4"], "op-outcome": ["Outcomes", "outcome", null], "op-collection": ["Collection", "collection", "7.1–7.3"],
+    "op-doc-after": ["Documentation", "docs", "8.4"] };
   function openOp(it, phase) {
     const sections = [{ title: "Procedure", text: it.rule }];
     if (it.fields.length) sections.push({ title: "Form must include", list: it.fields });
     if (it.note) sections.push({ title: "Note", text: it.note });
     openModal({ kicker: phase + " · " + it.ref, title: it.title,
-      facts: [["Lead time / timing", it.lead], ["Responsible party", it.party], ["Manual reference", it.ref]],
-      sections });
+      facts: [["Lead time / timing", it.lead], ["Responsible party", it.party], ["Manual reference", it.ref]], sections });
+  }
+  function openCollectionChecklist() {
+    const node = checklistNode("collection", D.collectionChecklist, (it) => h("div", null,
+      h("p", null, "Collection records should provide the following minimum level of information, including: " + it.text + "."),
+      h("p", { class: "section-note", text: "These records are to establish legal title and ownership to collections, identify collections objects and their provenance, and track the location of collections objects." })));
+    openModal({ kicker: "7.3 · Minimum Information for Collection Records", title: "Collection Record Checklist", sections: [{ node }] });
   }
   function renderOperations() {
-    const cl = checklist("collection", D.collectionChecklist, (it) => ({
-      kicker: "7.3 · Minimum Information for Collection Records", title: it.text,
-      sections: [{ text: "Collection records should provide the following minimum level of information, including: " + it.text + "." },
-        { title: "Context", text: "These records are to establish legal title and ownership to collections, identify collections objects and their provenance, and track the location of collections objects." }] }));
     $("#page-operations").replaceChildren(
-      pageHead("operations", 5, "Operations & Forms Timeline",
-        "Before → During → After. Select any form or step to see its lead time, responsible party and procedure (sections 7 and 8.4)."),
-      section("Timeline", null,
-        h("p", { class: "timeline-arrow", text: "Before  →  During  →  After" }),
-        h("div", { class: "timeline" }, D.timeline.map((col) => h("div", { class: "timeline-col", dataset: { phase: col.phase } },
-          h("div", { class: "timeline-head" }, h("h3", { text: col.phase }), h("span", { text: col.when })),
-          col.items.map((it) => card({ kicker: it.ref, title: it.title, meta: "Timing: " + it.lead, onclick: () => openOp(it, col.phase) })))))),
-      section("Collection Record Checklist", "7.3 Minimum Information for Collection Records · tick items as recorded; select an item for details.",
-        h("p", { style: "margin-bottom:8px" }, cl.progress), cl.ul));
+      pageHead("operations", 5, "Operations & Forms Timeline"),
+      h("div", { class: "ops-wrap" },
+        h("div", { class: "timeline" }, D.timeline.map((col, ci) => h("div", { class: "timeline-col", dataset: { phase: col.phase } },
+          h("div", { class: "timeline-head" }, h("span", { class: "tl-step", text: "0" + (ci + 1) }), h("h2", { text: col.phase }),
+            ci < 2 && h("span", { class: "tl-arrow", "aria-hidden": "true", text: "→" })),
+          h("div", { class: "tl-items" }, col.items.map((it) => {
+            const [short, ic, tag] = OP_SHORT[it.id] || [it.title, "docs", null];
+            return tile({ ic, title: short, tag, label: it.title, cls: "op", onclick: () => openOp(it, col.phase) });
+          }))))),
+        h("div", { class: "tiles tiles-1" }, tile({ ic: "checklist", title: "Collection Checklist", tag: D.collectionChecklist.length + " items", cls: "tile-wide",
+          onclick: openCollectionChecklist }))));
   }
 
-  /* =========================================================
-     Page 6 — IP, Ownership & Governance
-     ========================================================= */
+  /* ---------------- Page 6 — IP, Ownership & Governance ---------------- */
+  const RIGHT_SHORT = { "r-i1": "Showcase License", "r-i2": "Commercial Use", "r-i3": "Inspired Products", "r-i4": "Designer Credit",
+    "r-d1": "Design IP", "r-d2": "Inform & Credit", "r-d3": "Pricing Points", "r-p1": "Product IP", "r-p2": "Installations", "r-p3": "Social & PR" };
+  const COL_SHORT = { "rights-ithra": "Ithra / Aramco" };
+  const EXT_SHORT = ["Publishing Partners", "Content Acquisition", "Authorized Use"];
+  const STD_SHORT = ["IP Compliance", "Publisher Credit", "Publisher Copy"];
+  const GOV_ICONS = { "gov-qa": "governance", "gov-cycle": "cycle", "gov-sharing": "sharing", "gov-new": "onboarding", "gov-validity": "validity" };
+  const GOV_SHORT = { "gov-qa": "Annual Review", "gov-new": "Onboarding" };
+  function ownModal(o) {
+    openModal({ kicker: "Section 5 · Ownership and Attribution", title: o.title, facts: o.points, sections: [{ text: o.text }] });
+  }
+  function openCommsChecklist() {
+    const node = checklistNode("comms", D.commsChecklist, (it) => h("div", null,
+      h("p", null, it.detail), h("p", { class: "section-note", text: it.ref })));
+    openModal({ kicker: "Comms / Logo approval", title: "Comms & Logo Checklist", sections: [{ node }] });
+  }
   function renderIP() {
-    const cl = checklist("comms", D.commsChecklist, (it) => ({ kicker: it.ref + " · Comms / Logo approval", title: it.text, sections: [{ text: it.detail }] }));
-    const ownCard = (o, kicker) => card({ kicker, title: o.title, text: o.text,
-      onclick: () => openModal({ kicker: "Section 5 · Ownership and Attribution", title: o.title,
-        facts: o.points, sections: [{ text: o.text }] }) });
-    const simple = (arr, kicker) => h("div", { class: "grid grid-3" }, arr.map((x) => h("button", { type: "button", class: "card", "aria-haspopup": "dialog",
-      onclick: () => openModal({ kicker, title: x.title || kicker, sections: [{ text: x.text }] }) },
-      x.title && h("span", { class: "card-title", text: x.title }),
-      h("span", { class: "card-text", text: x.text.length > 140 ? x.text.slice(0, 137) + "…" : x.text }),
-      h("span", { class: "card-action", text: "View details" }))));
-
+    const O_ = D.ownership;
+    const byId = (id) => O_.find((o) => o.id === id);
     $("#page-ip-governance").replaceChildren(
-      pageHead("ip-governance", 6, "IP, Ownership & Governance",
-        "Intellectual property rights, ownership and attribution, communications approval, and how this manual is governed (sections 5, 8 and 9)."),
-      section("Rights Matrix", "Section 8 · select any item for details",
+      pageHead("ip-governance", 6, "IP, Ownership & Governance"),
+      h("div", { class: "ip-wrap" },
         h("div", { class: "matrix" }, D.rights.map((col) => h("div", { class: "matrix-col", dataset: { column: col.id } },
-          h("div", { class: "matrix-head" }, h("h3", { text: col.column }), h("span", { text: "Section " + col.ref })),
-          col.items.map((it) => h("button", { type: "button", class: "matrix-item", "aria-haspopup": "dialog",
-            onclick: () => openModal({ kicker: col.ref + " · " + col.column + " Rights", title: col.column, sections: [{ text: it.text }] }) }, it.text)))))),
-      section("Individual vs Workshop Projects", "Section 5 · Ownership and Attribution",
-        h("div", { class: "grid grid-2" },
-          ownCard(D.ownership[2], "5.2 · Individual"), ownCard(D.ownership[3], "5.2 · Workshop")),
-        h("div", { class: "grid grid-2", style: "margin-top:16px" },
-          ownCard(D.ownership[0], "Ownership"), ownCard(D.ownership[1], "Credit"))),
-      section("Support of External Authorship", "5.3", simple(D.external, "5.3 · Support of External Authorship")),
-      section("Program Categories by Audience", "5.4", simple(D.audienceCats, "5.4 · Program Categories by Audience")),
-      section("Standards and Best Practices", "5.5", simple(D.standards, "5.5 · Standards and Best Practices")),
-      section("Comms / Logo Approval Checklist", "Tick items as completed; select an item for details.",
-        h("p", { style: "margin-bottom:8px" }, cl.progress), cl.ul),
-      section("Governance & Onboarding", "Section 9 · Responsibilities and Report Updates",
-        h("div", { class: "grid grid-3" }, D.governance.map((g) => card({ kicker: g.ref, title: g.title, text: g.text,
+          h("div", { class: "matrix-head" }, h("h2", { text: COL_SHORT[col.id] || col.column }), h("span", { text: col.ref })),
+          h("div", { class: "chips-col" }, col.items.map((it) => h("button", { type: "button", class: "chip-btn matrix-item", "aria-haspopup": "dialog",
+            "aria-label": it.text, onclick: () => openModal({ kicker: col.ref + " · " + col.column + " Rights", title: RIGHT_SHORT[it.id] || col.column,
+              sections: [{ text: it.text }] }) }, RIGHT_SHORT[it.id] || it.text)))))),
+        h("div", { class: "tiles tiles-ip" },
+          tile({ ic: "individual", title: "Individual Projects", tag: "5.2", onclick: () => ownModal(byId("own-individual")) }),
+          tile({ ic: "workshopproj", title: "Workshop Projects", tag: "5.2", onclick: () => ownModal(byId("own-workshop")) }),
+          tile({ ic: "ownership", title: "Ownership", tag: "5.1", onclick: () => ownModal(byId("own-general")) }),
+          tile({ ic: "credit", title: "Credit & Attribution", tag: "5.2", onclick: () => ownModal(byId("own-credit")) }),
+          tile({ ic: "external", title: "External Authorship", tag: "5.3",
+            onclick: () => openModal({ kicker: "5.3 · Support of External Authorship", title: "External Authorship", sections: [{ list: D.external.map((x) => x.text) }] }) }),
+          tile({ ic: "audience", title: "Audience Categories", tag: "5.4",
+            onclick: () => openModal({ kicker: "5.4 · Program Categories by Audience", title: "Audience Categories",
+              sections: D.audienceCats.map((x) => ({ title: x.title, text: x.text })) }) }),
+          tile({ ic: "standards", title: "Standards & Practices", tag: "5.5",
+            onclick: () => openModal({ kicker: "5.5 · Standards and Best Practices", title: "Standards & Best Practices", sections: [{ list: D.standards.map((x) => x.text) }] }) }),
+          tile({ ic: "comms", title: "Comms & Logo", tag: D.commsChecklist.length + " items", onclick: openCommsChecklist })),
+        groupLabel("Governance & Onboarding"),
+        h("div", { class: "tiles tiles-gov" }, D.governance.map((g) => tile({ ic: GOV_ICONS[g.id] || "governance", title: GOV_SHORT[g.id] || g.title, label: g.title,
           onclick: () => openModal({ kicker: g.ref, title: g.title, sections: [{ text: g.text }] }) })))));
   }
+
+  window.IL_MINIMAL = { "quick-start": renderQuickStart, identity: renderIdentity, "floor-map": renderFloorMap, programs: renderPrograms, operations: renderOperations, "ip-governance": renderIP };
 
   /* =========================================================
      Router
      ========================================================= */
   const rendered = {};
-  const renderers = { "quick-start": renderQuickStart, identity: renderIdentity, "floor-map": renderFloorMap,
-    programs: renderPrograms, operations: renderOperations, "ip-governance": renderIP };
+  const renderers = window.IL_MINIMAL;
 
   function buildNav() {
     $("#nav-list").replaceChildren(...PAGES.map((p, i) => h("li", null,
