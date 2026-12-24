@@ -675,7 +675,7 @@
     $("#tab-list").replaceChildren(...PAGES.map((p, i) => {
       const name = PAGE_TITLES[p.id] || p.label;
       return h("li", null, h("a", { href: "#" + p.id, dataset: { route: p.id }, "aria-label": "Page " + (i + 1) + ": " + name, title: name },
-        h("span", { class: "tab-num", "aria-hidden": "true", text: String(i + 1) })));
+        h("img", { class: "tab-num-img", src: "assets/numbers/num_" + (i + 1) + ".png", alt: "", "aria-hidden": "true", decoding: "async" })));
     }));
   }
 
