@@ -11,7 +11,7 @@
     { id: "floor-map", label: "Floor Map" },
     { id: "programs", label: "Programs" },
     { id: "operations", label: "Operations" },
-    { id: "ip-governance", label: "IP & Governance" },
+    { id: "ip-governance", label: "IP & Governance", short: "IP & Gov." },
   ];
 
   /* ---------------- tiny DOM helper ---------------- */
@@ -362,11 +362,11 @@
   }
 
   /* ---------------- Minimal tile: icon + short header (+ tiny tag) ---------------- */
-  function tile({ ic, title, tag, onclick, cls, id, dataset, label }) {
+  function tile({ ic, title, short, tag, onclick, cls, id, dataset, label }) {
     const b = h("button", { type: "button", class: "tile" + (cls ? " " + cls : ""), id, "aria-haspopup": "dialog",
       "aria-label": label || (title + (tag ? " · " + tag : "")), onclick },
       h("span", { class: "tile-ico", "aria-hidden": "true" }, icon(ic)),
-      h("span", { class: "tile-title", text: title }),
+      short ? h("span", { class: "tile-title" }, h("span", { class: "t-long", text: title }), h("span", { class: "t-short", text: short, "aria-hidden": "true" })) : h("span", { class: "tile-title", text: title }),
       tag && h("span", { class: "tile-tag", text: tag }));
     if (dataset) Object.assign(b.dataset, dataset);
     return b;
@@ -493,13 +493,15 @@
       h("div", { class: "tower" }, levels.map((lv) => h("div", { class: "floor", dataset: { level: String(lv) } },
         h("div", { class: "floor-label" }, h("strong", { text: "L" + lv }), h("span", { text: "Level " + lv })),
         h("div", { class: "floor-rooms" }, D.spaces.filter((sp) => sp.level === lv).map((sp) =>
-          tile({ ic: ROOM_ICONS[sp.id] || "library", title: sp.name, tag: shortVal(sp.age) || null, cls: "room", dataset: { room: sp.id }, onclick: () => openSpace(sp) })))))));
+          tile({ ic: ROOM_ICONS[sp.id] || "library", title: sp.name, label: sp.name, short: sp.id === "show-tank" ? "Show Tank" : null, tag: shortVal(sp.age) || null, cls: "room", dataset: { room: sp.id }, onclick: () => openSpace(sp) })))))));
   }
 
   /* ---------------- Page 4 — Programs & Eligibility ---------------- */
   const PROG_ICONS = { "p-societies": "societies", "p-workshops": "workshop", "p-idw": "designweek", "p-challenges": "challenge",
     "p-immersive": "immersive", "p-factory": "factory", "p-community": "community" };
   const PROG_SHORT = { "p-immersive": "Immersive Lab Residency" };
+  const PROG_NARROW = { "p-workshops": "Workshops", "p-idw": "Design Week", "p-challenges": "Challenges", "p-immersive": "Immersive Lab",
+    "p-factory": "Factory & Library", "p-community": "Community" };
   const filters = { age: new Set(), audience: new Set() };
   function openProgram(p) {
     const sections = [{ title: "Description", text: p.desc }];
@@ -557,7 +559,7 @@
       h("div", { class: "filter-group", role: "group", "aria-label": "Audience type" }, h("span", { class: "filter-name", text: "Audience" }), D.audienceFilters.map((f) => pill("audience", f, AUD_SHORT))),
       h("div", { class: "filter-bar" }, count, clear));
     const grid = h("div", { class: "tiles tiles-programs", id: "program-grid" }, D.programs.map((p) =>
-      tile({ ic: PROG_ICONS[p.id], title: PROG_SHORT[p.id] || p.name, tag: p.num, label: p.name, cls: "program", dataset: { program: p.id }, onclick: () => openProgram(p) })));
+      tile({ ic: PROG_ICONS[p.id], title: PROG_SHORT[p.id] || p.name, short: PROG_NARROW[p.id] || null, tag: p.num, label: p.name, cls: "program", dataset: { program: p.id }, onclick: () => openProgram(p) })));
     // keep .card-title for compatibility with existing checks
     grid.querySelectorAll(".tile-title").forEach((t) => t.classList.add("card-title"));
     const empty = h("p", { id: "program-empty", class: "ns", hidden: true, text: "No programs match." });
@@ -606,7 +608,7 @@
             ci < 2 && h("span", { class: "tl-arrow", "aria-hidden": "true", text: "→" })),
           h("div", { class: "tl-items" }, col.items.map((it) => {
             const [short, ic, tag] = OP_SHORT[it.id] || [it.title, "docs", null];
-            return tile({ ic, title: short, tag, label: it.title, cls: "op", onclick: () => openOp(it, col.phase) });
+            return tile({ ic, title: short, short: short === "Documentation" ? "Docs" : null, tag, label: it.title, cls: "op", onclick: () => openOp(it, col.phase) });
           }))))),
         h("div", { class: "tiles tiles-1" }, tile({ ic: "checklist", title: "Collection Checklist", tag: D.collectionChecklist.length + " items", cls: "tile-wide",
           onclick: openCollectionChecklist }))));
@@ -635,21 +637,21 @@
       pageHead("ip-governance", 6, "IP, Ownership & Governance"),
       h("div", { class: "ip-wrap" },
         h("div", { class: "matrix" }, D.rights.map((col) => h("div", { class: "matrix-col", dataset: { column: col.id } },
-          h("div", { class: "matrix-head" }, h("h2", { text: COL_SHORT[col.id] || col.column }), h("span", { text: col.ref })),
+          h("div", { class: "matrix-head" }, h("h2", null, h("span", { class: "mh-long", text: COL_SHORT[col.id] || col.column }), col.id === "rights-production" ? h("span", { class: "mh-short", text: "Production", "aria-hidden": "true" }) : col.id === "rights-ithra" ? h("span", { class: "mh-short", text: "Ithra / Aramco", "aria-hidden": "true" }) : null), h("span", { text: col.ref })),
           h("div", { class: "chips-col" }, col.items.map((it) => h("button", { type: "button", class: "chip-btn matrix-item", "aria-haspopup": "dialog",
             "aria-label": it.text, onclick: () => openModal({ kicker: col.ref + " · " + col.column + " Rights", title: RIGHT_SHORT[it.id] || col.column,
               sections: [{ text: it.text }] }) }, RIGHT_SHORT[it.id] || it.text)))))),
         h("div", { class: "tiles tiles-ip" },
-          tile({ ic: "individual", title: "Individual Projects", tag: "5.2", onclick: () => ownModal(byId("own-individual")) }),
-          tile({ ic: "workshopproj", title: "Workshop Projects", tag: "5.2", onclick: () => ownModal(byId("own-workshop")) }),
+          tile({ ic: "individual", title: "Individual Projects", short: "Individuals", label: "Individual Projects", tag: "5.2", onclick: () => ownModal(byId("own-individual")) }),
+          tile({ ic: "workshopproj", title: "Workshop Projects", short: "Workshops", label: "Workshop Projects", tag: "5.2", onclick: () => ownModal(byId("own-workshop")) }),
           tile({ ic: "ownership", title: "Ownership", tag: "5.1", onclick: () => ownModal(byId("own-general")) }),
-          tile({ ic: "credit", title: "Credit & Attribution", tag: "5.2", onclick: () => ownModal(byId("own-credit")) }),
-          tile({ ic: "external", title: "External Authorship", tag: "5.3",
+          tile({ ic: "credit", title: "Credit & Attribution", short: "Attribution", label: "Credit and Attribution", tag: "5.2", onclick: () => ownModal(byId("own-credit")) }),
+          tile({ ic: "external", title: "External Authorship", short: "Authorship", label: "External Authorship", tag: "5.3",
             onclick: () => openModal({ kicker: "5.3 · Support of External Authorship", title: "External Authorship", sections: [{ list: D.external.map((x) => x.text) }] }) }),
-          tile({ ic: "audience", title: "Audience Categories", tag: "5.4",
+          tile({ ic: "audience", title: "Audience Categories", short: "Audiences", label: "Audience Categories", tag: "5.4",
             onclick: () => openModal({ kicker: "5.4 · Program Categories by Audience", title: "Audience Categories",
               sections: D.audienceCats.map((x) => ({ title: x.title, text: x.text })) }) }),
-          tile({ ic: "standards", title: "Standards & Practices", tag: "5.5",
+          tile({ ic: "standards", title: "Standards & Practices", short: "Standards", label: "Standards & Best Practices", tag: "5.5",
             onclick: () => openModal({ kicker: "5.5 · Standards and Best Practices", title: "Standards & Best Practices", sections: [{ list: D.standards.map((x) => x.text) }] }) }),
           tile({ ic: "comms", title: "Comms & Logo", tag: D.commsChecklist.length + " items", onclick: openCommsChecklist })),
         groupLabel("Governance & Onboarding"),
@@ -667,7 +669,9 @@
 
   function buildNav() {
     $("#nav-list").replaceChildren(...PAGES.map((p, i) => h("li", null,
-      h("a", { href: "#" + p.id, dataset: { route: p.id } }, h("span", { class: "nav-num", text: String(i + 1) }), h("span", { class: "nav-label", text: p.label })))));
+      h("a", { href: "#" + p.id, dataset: { route: p.id }, "aria-label": p.label }, h("span", { class: "nav-num", text: String(i + 1) }),
+        p.short ? h("span", { class: "nav-label" }, h("span", { class: "nav-long", text: p.label }), h("span", { class: "nav-short", text: p.short, "aria-hidden": "true" }))
+          : h("span", { class: "nav-label", text: p.label })))));
     $("#footer-doc").textContent = D.doc.org + " · " + D.doc.title + " · Revision " + D.doc.revision + " · " + D.doc.status + " · " + D.doc.footer;
   }
 

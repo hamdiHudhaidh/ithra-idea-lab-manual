@@ -1057,3 +1057,205 @@ body { height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
 .tiles-programs .tile-ico, .tiles-policies .tile-ico { width: clamp(28px, 4.4vh, 56px); height: clamp(28px, 4.4vh, 56px); }
 @media (max-width: 700px) { .tiles-programs .tile-ico, .tiles-policies .tile-ico { width: clamp(20px, 3.4vh, 32px); height: clamp(20px, 3.4vh, 32px); } }
 .tiles-programs .tile, .tiles-policies .tile { padding-top: 4px; padding-bottom: 4px; gap: 5px; }
+
+/* =========================================================
+   Alignment pass: single-line nav tabs, balanced floor map, even tiles
+   ========================================================= */
+
+/* ---- Top tabs: one line, one baseline ---- */
+.site-nav a { white-space: nowrap; }
+.site-nav .nav-label { white-space: nowrap; line-height: 1.2; }
+.site-nav .nav-short, .mh-short { display: none; }
+.site-nav li { align-items: stretch; }
+@media (max-width: 700px) {
+  .site-nav .nav-long { display: none; }
+  .site-nav .nav-short { display: inline; }
+  .site-nav a { font-size: clamp(9px, 2.7vw, 10.5px); letter-spacing: 0; padding-left: 1px; padding-right: 1px; }
+}
+@media (max-width: 350px) {
+  .site-nav a { font-size: 8.5px; }
+}
+
+/* ---- Tiles: fixed rows so icons, titles and tags line up across siblings ---- */
+.tiles > .tile, .qs-side .tile, .tiles-ip .tile, .tiles-gov .tile, .tiles-programs .tile, .tiles-policies .tile,
+.tiles-roles .tile, .tiles-about .tile, .tiles-4 .tile, .tiles-2 .tile {
+  display: grid;
+  grid-template-rows: auto minmax(2.4em, auto) auto;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center; justify-items: center; align-items: center;
+  row-gap: 6px;
+}
+.tile > .tile-ico { grid-row: 1; }
+.tile > .tile-title { grid-row: 2; align-self: start; line-height: 1.2; text-wrap: balance; }
+.tile > .tile-tag { grid-row: 3; }
+.tile-wide { grid-template-rows: none !important; grid-template-columns: auto auto auto !important; align-content: center; column-gap: 16px; }
+.tile-wide > .tile-ico, .tile-wide > .tile-title, .tile-wide > .tile-tag { grid-row: 1 !important; align-self: center; }
+
+/* Floor rooms: icon | title | badge on one horizontal line */
+.tower .room {
+  display: grid; grid-template-columns: auto minmax(0, auto) auto; grid-template-rows: auto;
+  justify-content: start; align-content: center; align-items: center; justify-items: start;
+  column-gap: 12px; row-gap: 0; padding: 6px 14px 6px 5%;
+}
+.tower .room > .tile-ico { grid-row: 1; }
+.tower .room > .tile-title { grid-row: 1; align-self: center; text-align: left; }
+.tower .room > .tile-tag { grid-row: 1; white-space: nowrap; }
+.tower .room .tile-title { white-space: nowrap; }
+
+/* Operations rows */
+.tl-items .tile { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto; align-items: center; justify-items: start; column-gap: 12px; }
+.tl-items .tile > .tile-tag { margin-left: 0; justify-self: end; white-space: nowrap; }
+.tl-items .tile-title { white-space: nowrap; }
+.tl-items .tile-tag { white-space: nowrap; }
+
+/* ---- Floor map: level height follows the rows of rooms inside it ---- */
+@media (max-width: 900px) {
+  .tower { grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr); }
+  .tower .floor-rooms { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); }
+  .tower .floor[data-level="7"] .floor-rooms, .tower .floor[data-level="6"] .floor-rooms { grid-template-columns: minmax(0, 1fr); }
+  .tower .floor[data-level="4"] .room:nth-child(odd), .tower .floor[data-level="5"] .room:nth-child(odd) { border-left: 0; }
+  .tower .floor[data-level="4"] .room:nth-child(n+3) { border-top: 1px dashed var(--hairline); }
+  .tower .floor[data-level="5"] .room + .room { border-top: 0; border-left: 1px dashed var(--hairline); }
+  .tower .room { padding: 4px 10px 4px 6%; column-gap: 10px; }
+}
+@media (min-width: 701px) and (max-width: 900px) {
+  .tower .room .tile-title { font-size: 16px; }
+}
+@media (min-width: 901px) and (max-width: 1240px) {
+  .tower .room { padding-left: 8%; column-gap: 8px; }
+  .tower .room .tile-title { font-size: 15px; }
+}
+
+/* ---- Page 4: filters on one tidy row where width allows ---- */
+@media (min-width: 1101px) and (max-width: 1360px) {
+  .prog-wrap .filters .filter-group { flex-wrap: nowrap; }
+  .prog-wrap .chip span { padding: 3px 6px; font-size: 10.5px; }
+  .prog-wrap .filters { gap: 6px 10px; }
+}
+.tiles-programs .tile-title, .tiles-policies .tile-title { line-height: 1.2; }
+
+/* ---- Page 6: matrix headers on one line ---- */
+.matrix-head h2 { white-space: nowrap; }
+@media (max-width: 700px) {
+  .matrix-head h2 .mh-long { }
+  .matrix-head h2:has(.mh-short) .mh-long { display: none; }
+  .matrix-head h2 .mh-short { display: inline; }
+}
+
+/* Tabs 4–6 inherited a 1px top border from the old 3-per-row phone nav, pushing their labels 1px down */
+@media (max-width: 900px) {
+  .site-nav li:nth-child(n+3) { border-top: 0; }
+  .site-nav li, .site-nav a { box-sizing: border-box; }
+}
+
+/* Horizontal rows (floor rooms, operations items) keep icon · title · badge on ONE row */
+.tower .room > .tile-ico, .tower .room > .tile-title, .tower .room > .tile-tag,
+.tl-items .tile > .tile-ico, .tl-items .tile > .tile-title, .tl-items .tile > .tile-tag { grid-row: 1 !important; align-self: center; }
+.tl-items .tile > .tile-ico { grid-column: 1; }
+.tl-items .tile > .tile-title { grid-column: 2; }
+.tl-items .tile > .tile-tag { grid-column: 3; }
+.tower .room > .tile-title { text-align: left; }
+
+
+/* =========================================================
+   Realignment pass 2: every tile label on one line, no overlaps, no spill
+   ========================================================= */
+.t-short { display: none; }
+.tile-title .t-long, .tile-title .t-short { white-space: inherit; }
+
+/* Programs: narrow columns everywhere -> short labels on every viewport */
+.tiles-programs .tile-title:has(.t-short) .t-long { display: none; }
+.tiles-programs .tile-title .t-short { display: inline; }
+@media (min-width: 99999px) {
+  .tiles-programs .tile-title:has(.t-short) .t-long { display: none; }
+  .tiles-programs .tile-title .t-short { display: inline; }
+}
+/* IP tiles: 8 columns on laptop / iPad landscape, 4 on phone -> short labels */
+@media (min-width: 901px), (max-width: 700px) {
+  .tiles-ip .tile-title:has(.t-short) .t-long { display: none; }
+  .tiles-ip .tile-title .t-short { display: inline; }
+}
+.tiles-programs .tile-title, .tiles-policies .tile-title, .tiles-ip .tile-title, .tiles-gov .tile-title { white-space: nowrap; }
+
+/* Once labels are one line, tiles no longer reserve a 2-line title row (this caused the Code of Conduct tag to spill) */
+.tiles > .tile, .qs-side .tile, .tiles-ip .tile, .tiles-gov .tile, .tiles-programs .tile, .tiles-policies .tile,
+.tiles-roles .tile, .tiles-about .tile, .tiles-4 .tile, .tiles-2 .tile { grid-template-rows: auto auto auto; }
+.tile > .tile-title { align-self: center; }
+
+/* Operations: Before / During / After headers share one left-aligned arrangement */
+.timeline-head { justify-content: flex-start; }
+
+/* Floor map on laptop / iPad landscape: rooms use one shared left inset so icons line up in columns */
+@media (min-width: 901px) {
+  .tower .room { padding-left: clamp(14px, 2.2vw, 32px); }
+}
+
+@media (max-width: 700px) {
+  /* Floor map: half-width rooms cannot fit "Show Tank Exhibition" beside icon + badge */
+  .tower .floor[data-level="5"] .room .tile-title:has(.t-short) .t-long,
+  .tower .floor[data-level="5"] .room > .tile-tag { display: none; }
+  .tower .floor[data-level="5"] .room .tile-title .t-short { display: inline; }
+  .tower .room { padding-left: 10px; padding-right: 6px; column-gap: 8px; }
+  .tower .floor[data-level="7"] .room, .tower .floor[data-level="6"] .room { padding-left: 10px; }
+
+  /* Operations: During / After are 3 narrow columns; stack icon over label, drop the tiny ref tags */
+  .timeline-col:not([data-phase="Before"]) .tl-items .tile {
+    grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto !important;
+    justify-items: center; align-content: center; row-gap: 4px; column-gap: 0; padding: 2px 3px;
+  }
+  .timeline-col:not([data-phase="Before"]) .tl-items .tile > .tile-ico { grid-row: 1 !important; grid-column: 1; justify-self: center; }
+  .timeline-col:not([data-phase="Before"]) .tl-items .tile > .tile-title { grid-row: 2 !important; grid-column: 1; justify-self: center; text-align: center; }
+  .timeline-col:not([data-phase="Before"]) .tl-items .tile > .tile-tag { display: none; }
+  .timeline-col:not([data-phase="Before"]) .tl-items .tile .tile-title:has(.t-short) .t-long { display: none; }
+  .timeline-col:not([data-phase="Before"]) .tl-items .tile .tile-title .t-short { display: inline; }
+
+  /* Governance row: 5 columns -> "Annual Review" / "Review Cycle" fit on one line at a slightly smaller size */
+  .tiles-gov .tile { padding-left: 1px; padding-right: 1px; }
+  .tiles-gov .tile-title { font-size: 10px; }
+  .tiles-ip .tile { padding-left: 2px; padding-right: 2px; }
+}
+
+
+/* Phone floor map: half-width rooms drop the tiny age badges so every room name fits on one line */
+@media (max-width: 700px) {
+  .tower .floor .room > .tile-tag { display: none; }
+  .tower .room { column-gap: 8px; }
+}
+
+/* IP rights matrix on short landscape screens (1280x800, iPad landscape): 4 stacked rows were squashed to ~13px
+   and the labels overlapped. Lay each column's 4 rights out as a 2x2 grid so every label gets a full line. */
+@media (min-width: 901px) and (max-height: 860px) {
+  .chips-col { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; column-gap: 6px; }
+  .chip-btn { display: flex; align-items: center; white-space: nowrap; line-height: 1.15; padding: 2px 6px; }
+  .chip-btn + .chip-btn { border-top: 0; }
+  .chip-btn:nth-child(even) { border-left: 1px dashed var(--hairline-soft); }
+  .chip-btn:nth-child(n+3) { border-top: 1px dashed var(--hairline-soft); }
+}
+
+/* =========================================================
+   Alignment pass 2: shared row baselines + centred partial rows
+   ========================================================= */
+/* Page 5: During / After items sit on the same row lines as Before (6 equal rows) */
+@media (min-width: 701px) {
+  .ops-wrap .timeline-col:not([data-phase="Before"]) .tl-items {
+    grid-template-rows: repeat(6, minmax(0, 1fr)); grid-auto-rows: auto; align-content: start;
+  }
+  .ops-wrap .timeline-col:not([data-phase="Before"]) .tl-items .tile:nth-child(2) { grid-row: 3; }
+  .ops-wrap .timeline-col:not([data-phase="Before"]) .tl-items .tile:nth-child(3) { grid-row: 5; }
+  .ops-wrap .timeline-col:not([data-phase="Before"]) .tl-items .tile + .tile { border-top: 0; }
+}
+
+/* Page 4 iPad portrait: 4 + 3 programs, second row centred under the first */
+@media (min-width: 701px) and (max-width: 1100px) {
+  .tiles-programs { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .tiles-programs > .tile { grid-column: span 2; }
+  .tiles-programs > .tile:nth-child(5) { grid-column: 2 / span 2; }
+}
+
+/* Page 4 phone: 3 + 3 + 1 programs and 3 + 2 policies, partial rows centred */
+@media (max-width: 700px) {
+  .tiles-programs, .tiles-policies { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .tiles-programs > .tile, .tiles-policies > .tile { grid-column: span 2; }
+  .tiles-programs > .tile:nth-child(7) { grid-column: 3 / span 2; border-left: 0; }
+  .tiles-policies > .tile:nth-child(4) { grid-column: 2 / span 2; }
+}
