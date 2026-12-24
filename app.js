@@ -437,7 +437,7 @@
     $("#page-quick-start").replaceChildren(
       pageHead("quick-start", 1, "Quick Start"),
       h("div", { class: "qs" },
-        h("figure", { class: "qs-figure" }, risoLeadArt()),
+        h("figure", { class: "qs-figure" }, h("img", { class: "riso-art qs-building-art", src: "assets/ithra_building_icon_riso.png", width: "900", height: "494", alt: "Risograph illustration of the Ithra building with the Idea Lab highlighted in orange", decoding: "async" })),
         h("div", { class: "qs-side" },
           h("div", { class: "tiles tiles-roles" }, D.roles.map((r) => tile({ ic: ROLE_ICONS[r.id], title: r.title, onclick: () => openRole(r) }))),
           h("div", { class: "tiles tiles-about" },

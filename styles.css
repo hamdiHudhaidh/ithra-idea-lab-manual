@@ -1329,3 +1329,5 @@ body { height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
   .page-tabs { padding-top: 4px; }
   .page-tabs a { min-height: 32px; } .tab-num-img { height: 22px; }
 }
+
+.qs-building-art { mix-blend-mode: multiply; }
