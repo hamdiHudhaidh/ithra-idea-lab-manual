@@ -10,8 +10,10 @@
     { id: "identity", label: "Identity" },
     { id: "floor-map", label: "Floor Map" },
     { id: "programs", label: "Programs" },
+    { id: "partnerships", label: "Partnerships" },
     { id: "operations", label: "Operations" },
-    { id: "ip-governance", label: "IP & Governance", short: "IP & Gov." },
+    { id: "ip-ownership", label: "IP & Ownership" },
+    { id: "governance", label: "Governance" },
   ];
 
   /* ---------------- tiny DOM helper ---------------- */
@@ -563,21 +565,27 @@
     // keep .card-title for compatibility with existing checks
     grid.querySelectorAll(".tile-title").forEach((t) => t.classList.add("card-title"));
     const empty = h("p", { id: "program-empty", class: "ns", hidden: true, text: "No programs match." });
-    const tierIcons = ["tier1", "tier2", "tier3"];
-    const tierShort = ["Knowledge Partner", "Execution Partner", "Sponsors"];
     $("#page-programs").replaceChildren(
       pageHead("programs", 4, "Programs & Eligibility"),
-      h("div", { class: "prog-wrap" },
-        filtersBox, grid, empty,
-        h("div", { class: "diamond-rule", "aria-hidden": "true" }, h("span", { text: "◇" })),
+      h("div", { class: "prog-wrap" }, filtersBox, grid, empty));
+    applyFilters();
+  }
+
+
+  /* ---------------- Page 5 — Partnerships & Participation ---------------- */
+  function renderPartnerships() {
+    const tierIcons = ["tier1", "tier2", "tier3"];
+    const tierShort = ["Knowledge Partner", "Execution Partner", "Sponsors"];
+    $("#page-partnerships").replaceChildren(
+      pageHead("partnerships", 5, "Partnerships & Participation"),
+      h("div", { class: "partner-wrap" },
         h("div", { class: "tiles tiles-policies" },
           tile({ ic: "attendance", title: "Attendance Policy", onclick: openAttendance }),
-          D.partners.map((pt, i) => tile({ ic: tierIcons[i], title: tierShort[i], label: pt.name,
-            onclick: () => openModal({ kicker: "Program Partnership Structure", title: pt.name, facts: pt.fields }) })),
           tile({ ic: "conduct", title: "Code of Conduct", tag: D.conduct.length + " rules",
             onclick: () => openModal({ kicker: "D · Attendance & Participation Policy", title: "Code of Conduct",
-              sections: D.conduct.map((c) => ({ title: c.name, text: c.text })) }) }))));
-    applyFilters();
+              sections: D.conduct.map((c) => ({ title: c.name, text: c.text })) }) }),
+          D.partners.map((pt, i) => tile({ ic: tierIcons[i], title: tierShort[i], label: pt.name,
+            onclick: () => openModal({ kicker: "Program Partnership Structure", title: pt.name, facts: pt.fields }) })))));
   }
 
   /* ---------------- Page 5 — Operations & Forms Timeline ---------------- */
@@ -588,20 +596,21 @@
     "op-doc-after": ["Documentation", "docs", "8.4"] };
   function openOp(it, phase) {
     const sections = [{ title: "Procedure", text: it.rule }];
+    const isCollection = it.id === "op-collection";
     if (it.fields.length) sections.push({ title: "Form must include", list: it.fields });
     if (it.note) sections.push({ title: "Note", text: it.note });
-    openModal({ kicker: phase + " · " + it.ref, title: it.title,
+    if (isCollection) sections.push({ title: "7.3 · Collection Record Checklist (minimum information)", node: collectionChecklistNode() });
+    openModal({ kicker: phase + " · " + it.ref, title: isCollection ? it.title + " · Collection Checklist" : it.title,
       facts: [["Lead time / timing", it.lead], ["Responsible party", it.party], ["Manual reference", it.ref]], sections });
   }
-  function openCollectionChecklist() {
-    const node = checklistNode("collection", D.collectionChecklist, (it) => h("div", null,
+  function collectionChecklistNode() {
+    return checklistNode("collection", D.collectionChecklist, (it) => h("div", null,
       h("p", null, "Collection records should provide the following minimum level of information, including: " + it.text + "."),
       h("p", { class: "section-note", text: "These records are to establish legal title and ownership to collections, identify collections objects and their provenance, and track the location of collections objects." })));
-    openModal({ kicker: "7.3 · Minimum Information for Collection Records", title: "Collection Record Checklist", sections: [{ node }] });
   }
   function renderOperations() {
     $("#page-operations").replaceChildren(
-      pageHead("operations", 5, "Operations & Forms Timeline"),
+      pageHead("operations", 6, "Operations & Forms Timeline"),
       h("div", { class: "ops-wrap" },
         h("div", { class: "timeline" }, D.timeline.map((col, ci) => h("div", { class: "timeline-col", dataset: { phase: col.phase } },
           h("div", { class: "timeline-head" }, h("span", { class: "tl-step", text: "0" + (ci + 1) }), h("h2", { text: col.phase }),
@@ -609,9 +618,7 @@
           h("div", { class: "tl-items" }, col.items.map((it) => {
             const [short, ic, tag] = OP_SHORT[it.id] || [it.title, "docs", null];
             return tile({ ic, title: short, short: short === "Documentation" ? "Docs" : null, tag, label: it.title, cls: "op", onclick: () => openOp(it, col.phase) });
-          }))))),
-        h("div", { class: "tiles tiles-1" }, tile({ ic: "checklist", title: "Collection Checklist", tag: D.collectionChecklist.length + " items", cls: "tile-wide",
-          onclick: openCollectionChecklist }))));
+          })))))));
   }
 
   /* ---------------- Page 6 — IP, Ownership & Governance ---------------- */
@@ -633,8 +640,8 @@
   function renderIP() {
     const O_ = D.ownership;
     const byId = (id) => O_.find((o) => o.id === id);
-    $("#page-ip-governance").replaceChildren(
-      pageHead("ip-governance", 6, "IP, Ownership & Governance"),
+    $("#page-ip-ownership").replaceChildren(
+      pageHead("ip-ownership", 7, "IP & Ownership"),
       h("div", { class: "ip-wrap" },
         h("div", { class: "matrix" }, D.rights.map((col) => h("div", { class: "matrix-col", dataset: { column: col.id } },
           h("div", { class: "matrix-head" }, h("h2", null, h("span", { class: "mh-long", text: COL_SHORT[col.id] || col.column }), col.id === "rights-production" ? h("span", { class: "mh-short", text: "Production", "aria-hidden": "true" }) : col.id === "rights-ithra" ? h("span", { class: "mh-short", text: "Ithra / Aramco", "aria-hidden": "true" }) : null), h("span", { text: col.ref })),
@@ -654,12 +661,20 @@
           tile({ ic: "standards", title: "Standards & Practices", short: "Standards", label: "Standards & Best Practices", tag: "5.5",
             onclick: () => openModal({ kicker: "5.5 · Standards and Best Practices", title: "Standards & Best Practices", sections: [{ list: D.standards.map((x) => x.text) }] }) }),
           tile({ ic: "comms", title: "Comms & Logo", tag: D.commsChecklist.length + " items", onclick: openCommsChecklist })),
-        groupLabel("Governance & Onboarding"),
+      ));
+  }
+
+  /* ---------------- Page 8 — Governance & Onboarding ---------------- */
+  function renderGovernance() {
+    $("#page-governance").replaceChildren(
+      pageHead("governance", 8, "Governance & Onboarding"),
+      h("div", { class: "gov-wrap" },
         h("div", { class: "tiles tiles-gov" }, D.governance.map((g) => tile({ ic: GOV_ICONS[g.id] || "governance", title: GOV_SHORT[g.id] || g.title, label: g.title,
           onclick: () => openModal({ kicker: g.ref, title: g.title, sections: [{ text: g.text }] }) })))));
   }
 
-  window.IL_MINIMAL = { "quick-start": renderQuickStart, identity: renderIdentity, "floor-map": renderFloorMap, programs: renderPrograms, operations: renderOperations, "ip-governance": renderIP };
+  window.IL_MINIMAL = { "quick-start": renderQuickStart, identity: renderIdentity, "floor-map": renderFloorMap, programs: renderPrograms,
+    partnerships: renderPartnerships, operations: renderOperations, "ip-ownership": renderIP, governance: renderGovernance };
 
   /* =========================================================
      Router
@@ -669,7 +684,8 @@
 
   const PAGE_TITLES = {
     "quick-start": "Quick Start", identity: "Identity & Strategy", "floor-map": "Knowledge Tower Floor Map",
-    programs: "Programs & Eligibility", operations: "Operations & Forms Timeline", "ip-governance": "IP, Ownership & Governance",
+    programs: "Programs & Eligibility", partnerships: "Partnerships & Participation",
+    operations: "Operations & Forms Timeline", "ip-ownership": "IP & Ownership", governance: "Governance & Onboarding",
   };
   function buildNav() {
     $("#tab-list").replaceChildren(...PAGES.map((p, i) => {
@@ -679,8 +695,10 @@
     }));
   }
 
+  const ROUTE_ALIASES = { "ip-governance": "ip-ownership" };
   function currentRoute() {
-    const id = (location.hash || "").replace(/^#/, "");
+    let id = (location.hash || "").replace(/^#/, "");
+    if (ROUTE_ALIASES[id]) { id = ROUTE_ALIASES[id]; history.replaceState(null, "", "#" + id); }
     return PAGES.some((p) => p.id === id) ? id : "quick-start";
   }
 

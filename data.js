@@ -50,7 +50,7 @@
         "New employees must be provided this document as an entry-level reference to understand the rules and regulations. They can use this report as a means of support to guide them on what steps to take and to identify all required training.",
         "Information will be shared with the entire team as a reference to protocol and procedures within the Idea Lab.",
       ],
-      jumps: [["identity", "Identity & Strategy"], ["floor-map", "Knowledge Tower Floor Map"], ["programs", "Code of Conduct"], ["ip-governance", "Governance & Onboarding"]],
+      jumps: [["identity", "Identity & Strategy"], ["floor-map", "Knowledge Tower Floor Map"], ["partnerships", "Code of Conduct"], ["governance", "Governance & Onboarding"]],
     },
     {
       id: "role-running", title: "Running a Program",
@@ -84,7 +84,7 @@
         "All participants that develop content will obtain full ownership of their property but will be required to credit Idea Lab through their content.",
         "Designers own the IP of the design. Production Partner owns the IP of the product/outcome.",
       ],
-      jumps: [["programs", "Partnership Tiers"], ["ip-governance", "Rights Matrix"]],
+      jumps: [["partnerships", "Partnership Tiers"], ["ip-ownership", "Rights Matrix"]],
     },
     {
       id: "role-legal", title: "IP & Legal Check",
@@ -101,7 +101,7 @@
         "The Idea Lab will not own the intellectual rights of any participating idea, or any idea developed during the program by an individual participant or a group of participants.",
         "The Idea Lab will follow Saudi Ministry of Commerce and Industry intellectual property laws and regulations, as Saudi Arabia is a member of the World Intellectual Property Organization.",
       ],
-      jumps: [["ip-governance", "IP, Ownership & Governance"], ["operations", "Form 05 Consent"]],
+      jumps: [["ip-ownership", "IP, Ownership & Governance"], ["operations", "Form 05 Consent"]],
     },
   ];
 
