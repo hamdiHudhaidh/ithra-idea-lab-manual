@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ithra Idea Lab — Interactive Manual</title>
+  <link rel="icon" href="data:,">
+  <link rel="preload" href="fonts/UnifrakturMaguntia-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="fonts/PlayfairDisplay-VariableFont_wght.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="fonts/Newsreader-VariableFont_opsz,wght.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- Paper-fiber grain (feTurbulence), decorative only -->
+  <svg class="paper-grain" aria-hidden="true" focusable="false">
+    <filter id="paper-fiber" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="7" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+    <rect width="100%" height="100%" filter="url(#paper-fiber)"/>
+  </svg>
+
+  <div class="sheet" id="sheet">
+    <span class="reg reg-tl" aria-hidden="true"></span>
+    <span class="reg reg-tr" aria-hidden="true"></span>
+    <span class="reg reg-bl" aria-hidden="true"></span>
+    <span class="reg reg-br" aria-hidden="true"></span>
+
+    <header class="site-header">
+      <div class="masthead">
+        <div class="ear ear-left">
+          <div class="ear-box"><span>Rev. 01</span><span class="ear-sep" aria-hidden="true">◆</span><span>Draft</span></div>
+        </div>
+
+        <div class="nameplate">
+          <p class="nameplate-kicker">King Abdulaziz Center for World Culture · Creativity Innovation Unit</p>
+          <div class="orn-rule" aria-hidden="true"><span></span><i class="dot-o">•</i><i class="dia">◆</i><i class="dot-o">•</i><span></span></div>
+          <p class="nameplate-title">The Idea Lab Manual</p>
+          <div class="orn-rule" aria-hidden="true"><span></span><i class="dot-o">•</i><i class="dia">◆</i><i class="dot-o">•</i><span></span></div>
+          <p class="nameplate-sub">Ithra Idea Lab · Policy Manual 2026</p>
+        </div>
+
+        <div class="ear ear-right">
+          <div class="ear-box"><span>Ithra</span><span class="ear-sep" aria-hidden="true">◆</span><span>Est. 2018</span></div>
+        </div>
+      </div>
+
+      <div class="rule-thick-thin" aria-hidden="true"></div>
+
+      <div class="dateline">
+        <span>Edition · 21 December 2026</span>
+        <span>Knowledge Tower · Levels 4–7</span>
+        <span>Policy Manual · Revision 01</span>
+      </div>
+
+      <nav class="site-nav" aria-label="Manual pages">
+        <ol id="nav-list"></ol>
+        <span class="nav-cross" aria-hidden="true"></span>
+      </nav>
+    </header>
+
+    <main id="main" class="page-container" tabindex="-1">
+      <!-- One <section class="page"> per route; only the active page is displayed. -->
+      <section class="page" id="page-quick-start" data-page="quick-start" aria-labelledby="title-quick-start" hidden></section>
+      <section class="page" id="page-identity" data-page="identity" aria-labelledby="title-identity" hidden></section>
+      <section class="page" id="page-floor-map" data-page="floor-map" aria-labelledby="title-floor-map" hidden></section>
+      <section class="page" id="page-programs" data-page="programs" aria-labelledby="title-programs" hidden></section>
+      <section class="page" id="page-operations" data-page="operations" aria-labelledby="title-operations" hidden></section>
+      <section class="page" id="page-ip-governance" data-page="ip-governance" aria-labelledby="title-ip-governance" hidden></section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="rule-thick-thin footer-rule" aria-hidden="true"></div>
+      <div class="footer-row">
+        <span id="footer-doc"></span>
+        <span class="pager">
+          <a href="#" id="pager-prev" class="btn btn-small">← Previous</a>
+          <span id="pager-pos"></span>
+          <a href="#" id="pager-next" class="btn btn-small">Next →</a>
+        </span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Reusable popup / modal -->
+  <div class="modal-backdrop" id="modal-backdrop" hidden>
+    <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <span class="reg reg-tl" aria-hidden="true"></span>
+      <span class="reg reg-tr" aria-hidden="true"></span>
+      <span class="reg reg-bl" aria-hidden="true"></span>
+      <span class="reg reg-br" aria-hidden="true"></span>
+      <div class="modal-frame">
+        <header class="modal-header">
+          <div>
+            <p class="modal-kicker" id="modal-kicker"></p>
+            <h2 class="modal-title" id="modal-title"></h2>
+          </div>
+          <button type="button" class="modal-close" id="modal-close" aria-label="Close popup">✕</button>
+        </header>
+        <div class="rule-thick-thin modal-rule" aria-hidden="true"></div>
+        <div class="modal-body" id="modal-body"></div>
+        <footer class="modal-footer" id="modal-footer"></footer>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
