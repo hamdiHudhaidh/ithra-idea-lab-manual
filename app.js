@@ -667,12 +667,16 @@
   const rendered = {};
   const renderers = window.IL_MINIMAL;
 
+  const PAGE_TITLES = {
+    "quick-start": "Quick Start", identity: "Identity & Strategy", "floor-map": "Knowledge Tower Floor Map",
+    programs: "Programs & Eligibility", operations: "Operations & Forms Timeline", "ip-governance": "IP, Ownership & Governance",
+  };
   function buildNav() {
-    $("#nav-list").replaceChildren(...PAGES.map((p, i) => h("li", null,
-      h("a", { href: "#" + p.id, dataset: { route: p.id }, "aria-label": p.label }, h("span", { class: "nav-num", text: String(i + 1) }),
-        p.short ? h("span", { class: "nav-label" }, h("span", { class: "nav-long", text: p.label }), h("span", { class: "nav-short", text: p.short, "aria-hidden": "true" }))
-          : h("span", { class: "nav-label", text: p.label })))));
-    $("#footer-doc").textContent = D.doc.org + " · " + D.doc.title + " · Revision " + D.doc.revision + " · " + D.doc.status + " · " + D.doc.footer;
+    $("#tab-list").replaceChildren(...PAGES.map((p, i) => {
+      const name = PAGE_TITLES[p.id] || p.label;
+      return h("li", null, h("a", { href: "#" + p.id, dataset: { route: p.id }, "aria-label": "Page " + (i + 1) + ": " + name, title: name },
+        h("span", { class: "tab-num", "aria-hidden": "true", text: String(i + 1) })));
+    }));
   }
 
   function currentRoute() {
@@ -684,15 +688,11 @@
     const id = currentRoute();
     if (!rendered[id]) { renderers[id](); rendered[id] = true; }
     document.querySelectorAll(".page").forEach((p) => { p.hidden = p.dataset.page !== id; });
-    document.querySelectorAll(".site-nav a").forEach((a) => {
+    document.querySelectorAll(".page-tabs a").forEach((a) => {
       if (a.dataset.route === id) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
     const idx = PAGES.findIndex((p) => p.id === id);
     document.title = PAGES[idx].label + " · Ithra Idea Lab Manual";
-    const prev = $("#pager-prev"), next = $("#pager-next");
-    if (idx > 0) { prev.href = "#" + PAGES[idx - 1].id; prev.removeAttribute("aria-disabled"); } else { prev.removeAttribute("href"); prev.setAttribute("aria-disabled", "true"); }
-    if (idx < PAGES.length - 1) { next.href = "#" + PAGES[idx + 1].id; next.removeAttribute("aria-disabled"); } else { next.removeAttribute("href"); next.setAttribute("aria-disabled", "true"); }
-    $("#pager-pos").textContent = (idx + 1) + " / " + PAGES.length;
     if (!backdrop.hidden) closeModal(false);
     window.scrollTo(0, 0);
     if (focus) { const t = $("#title-" + id); if (t) t.focus({ preventScroll: true }); }

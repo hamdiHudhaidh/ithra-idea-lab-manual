@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ithra Idea Lab — Interactive Manual</title>
   <link rel="icon" href="data:,">
-  <link rel="preload" href="fonts/UnifrakturMaguntia-Regular.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="fonts/PlayfairDisplay-VariableFont_wght.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="fonts/Newsreader-VariableFont_opsz,wght.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="styles.css">
@@ -36,29 +35,16 @@
 
         <div class="nameplate">
           <p class="nameplate-kicker">King Abdulaziz Center for World Culture · Creativity Innovation Unit</p>
-          <div class="orn-rule" aria-hidden="true"><span></span><i class="dot-o">•</i><i class="dia">◆</i><i class="dot-o">•</i><span></span></div>
-          <p class="nameplate-title">The Idea Lab Manual</p>
-          <div class="orn-rule" aria-hidden="true"><span></span><i class="dot-o">•</i><i class="dia">◆</i><i class="dot-o">•</i><span></span></div>
-          <p class="nameplate-sub">Ithra Idea Lab · Policy Manual 2026</p>
+          <p class="nameplate-title"><span class="np-name">Ithra Idea Lab</span> <span class="np-kind">Policy Manual</span><span class="np-year">2026</span></p>
         </div>
 
         <div class="ear ear-right">
-          <div class="ear-box"><span>Ithra</span><span class="ear-sep" aria-hidden="true">◆</span><span>Est. 2018</span></div>
+          <img class="masthead-logo" src="assets/ithra_logo_riso.png" width="256" height="247" alt="Ithra by Aramco" decoding="async">
         </div>
       </div>
 
       <div class="rule-thick-thin" aria-hidden="true"></div>
 
-      <div class="dateline">
-        <span>Edition · 21 December 2026</span>
-        <span>Knowledge Tower · Levels 4–7</span>
-        <span>Policy Manual · Revision 01</span>
-      </div>
-
-      <nav class="site-nav" aria-label="Manual pages">
-        <ol id="nav-list"></ol>
-        <span class="nav-cross" aria-hidden="true"></span>
-      </nav>
     </header>
 
     <main id="main" class="page-container" tabindex="-1">
@@ -73,14 +59,9 @@
 
     <footer class="site-footer">
       <div class="rule-thick-thin footer-rule" aria-hidden="true"></div>
-      <div class="footer-row">
-        <span id="footer-doc"></span>
-        <span class="pager">
-          <a href="#" id="pager-prev" class="btn btn-small">← Previous</a>
-          <span id="pager-pos"></span>
-          <a href="#" id="pager-next" class="btn btn-small">Next →</a>
-        </span>
-      </div>
+      <nav class="page-tabs" aria-label="Manual pages">
+        <ol id="tab-list"></ol>
+      </nav>
     </footer>
   </div>
 

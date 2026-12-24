@@ -1259,3 +1259,67 @@ body { height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
   .tiles-programs > .tile:nth-child(7) { grid-column: 3 / span 2; border-left: 0; }
   .tiles-policies > .tile:nth-child(4) { grid-column: 2 / span 2; }
 }
+
+/* =========================================================
+   v3: single-line Playfair masthead + Ithra logo, bottom numbered page tabs
+   ========================================================= */
+.masthead { grid-template-columns: 120px minmax(0, 1fr) 120px; align-items: stretch; }
+.nameplate { padding: 8px 20px; gap: 6px; }
+.nameplate-title {
+  font-family: "Playfair Display", "Times New Roman", serif;
+  font-weight: 900; font-size: clamp(26px, 3.3vw, 46px); line-height: 1.1;
+  white-space: nowrap; letter-spacing: -.005em; padding: 0;
+  display: flex; align-items: center; justify-content: center; gap: .32em; margin: 0;
+}
+.np-kind { font-weight: 700; font-style: italic; }
+.np-year {
+  font-family: var(--font-mono); font-weight: 600; font-style: normal;
+  font-size: .36em; letter-spacing: .14em; color: var(--ink);
+  border: 1.5px solid var(--ink); padding: .22em .45em .16em; line-height: 1;
+  align-self: center; position: relative; top: .04em;
+}
+.np-year::before { content: ""; }
+.ear-right { padding: 4px; align-items: center; justify-content: center; }
+.masthead-logo { display: block; width: auto; height: 100%; max-height: 84px; max-width: 100%; object-fit: contain; mix-blend-mode: multiply; }
+.site-header .rule-thick-thin { margin-top: 8px; }
+
+/* Bottom numbered tabs */
+.site-footer { margin: 0; padding: 0; }
+.footer-rule { margin-top: 6px; }
+.page-tabs { padding-top: 6px; }
+.page-tabs ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border: 1px solid var(--ink); }
+.page-tabs li { display: flex; min-width: 0; }
+.page-tabs li + li { border-left: 1px solid var(--ink); }
+.page-tabs a {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  min-height: 40px; padding: 4px 0; text-decoration: none; color: var(--ink);
+  font-family: "Playfair Display", serif; font-weight: 800; font-size: 22px; line-height: 1;
+  transition: background .15s ease, color .15s ease;
+}
+.page-tabs a:hover, .page-tabs a:focus-visible { background: rgba(0, 88, 184, .1); color: var(--cobalt); }
+.page-tabs a:focus-visible { outline: 2px solid var(--cobalt); outline-offset: -3px; }
+.page-tabs a[aria-current="page"] { background: var(--ink); color: var(--paper); position: relative; }
+.page-tabs a[aria-current="page"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--orange); }
+
+@media (max-width: 1100px) {
+  .masthead { grid-template-columns: 96px minmax(0, 1fr) 96px; gap: 12px; }
+  .nameplate-title { font-size: clamp(24px, 3.1vw, 36px); }
+}
+@media (max-width: 700px) {
+  .masthead { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+  .ear-left { display: none; }
+  .ear-right { display: flex; border: 0; padding: 0; }
+  .nameplate { padding: 6px 4px; align-items: center; text-align: center; overflow: hidden; }
+  .nameplate-kicker { display: none; }
+  .nameplate-title { font-size: clamp(14px, 4.5vw, 22px); justify-content: center; gap: .3em; }
+  .np-kind { display: block; }
+  .masthead-logo { height: clamp(44px, 12vw, 58px); max-height: none; }
+  .site-header .rule-thick-thin { margin-top: 6px; }
+  .page-tabs a { min-height: 38px; font-size: 20px; }
+}
+@media (max-width: 700px) and (max-height: 720px) {
+  .masthead-logo { height: 42px; }
+  .nameplate { padding-top: 4px; padding-bottom: 4px; }
+  .page-tabs { padding-top: 4px; }
+  .page-tabs a { min-height: 32px; font-size: 18px; }
+}
