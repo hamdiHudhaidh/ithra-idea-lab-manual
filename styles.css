@@ -1402,3 +1402,294 @@ body { height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
 @media (max-width: 700px) and (max-height: 720px) {
   .tab-num-img { height: 21px; }
 }
+
+/* =========================================================
+   v7: theme toggle + Ithra App theme
+   Default rules below only hide the app-theme-only elements, so the riso theme is unchanged.
+   ========================================================= */
+.theme-toggle { display: contents; }
+.theme-toggle .logo-app, .qs-building-app, .tab-num-txt { display: none; }
+
+html[data-theme="ithra-app"] {
+  --app-bg: #160D3B;
+  --app-surface: #1B1145;
+  --app-card: rgba(139, 107, 255, .20);
+  --app-card-2: rgba(139, 107, 255, .30);
+  --app-border: rgba(255, 255, 255, .26);
+  --app-violet: #7B5CFF;
+  --app-lavender: #B9A8FF;
+  --app-text: #FFFFFF;
+  --app-muted: #C9BEF5;
+  --app-sans: "Inter", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color-scheme: dark;
+}
+html[data-theme="ithra-app"] body {
+  background: radial-gradient(circle at 20% 0%, rgba(123, 92, 255, .28), transparent 52%), radial-gradient(circle at 85% 90%, rgba(103, 71, 219, .22), transparent 50%), #160D3B;
+  color: var(--app-text);
+  font-family: var(--app-sans);
+}
+html[data-theme="ithra-app"] .paper-grain { display: none; }
+html[data-theme="ithra-app"] :focus-visible { outline-color: #FFFFFF; }
+html[data-theme="ithra-app"] .skip-link { background: #FFFFFF; color: #160D3B; border-color: #FFFFFF; font-family: var(--app-sans); }
+html[data-theme="ithra-app"] .sheet {
+  background: rgba(27, 17, 69, .72);
+  border: 1px solid rgba(255, 255, 255, .08);
+  border-radius: 28px;
+  box-shadow: 0 24px 60px rgba(5, 2, 20, .45);
+}
+
+/* Typography: geometric sans everywhere */
+html[data-theme="ithra-app"] .nameplate-title,
+html[data-theme="ithra-app"] .nameplate-kicker,
+html[data-theme="ithra-app"] .ear-box,
+html[data-theme="ithra-app"] .page-head .page-title,
+html[data-theme="ithra-app"] .page-head .page-num,
+html[data-theme="ithra-app"] .tile-title,
+html[data-theme="ithra-app"] .tile-tag,
+html[data-theme="ithra-app"] .group-label,
+html[data-theme="ithra-app"] .tower .floor-label strong,
+html[data-theme="ithra-app"] .filter-name,
+html[data-theme="ithra-app"] .prog-wrap .chip span,
+html[data-theme="ithra-app"] .filter-count,
+html[data-theme="ithra-app"] .aud-select,
+html[data-theme="ithra-app"] .btn,
+html[data-theme="ithra-app"] .tl-step,
+html[data-theme="ithra-app"] .timeline-head h2,
+html[data-theme="ithra-app"] .matrix-head h2,
+html[data-theme="ithra-app"] .matrix-head span,
+html[data-theme="ithra-app"] .chip-btn,
+html[data-theme="ithra-app"] .modal,
+html[data-theme="ithra-app"] .modal-kicker,
+html[data-theme="ithra-app"] .modal-title,
+html[data-theme="ithra-app"] .modal-section h3,
+html[data-theme="ithra-app"] .facts dt,
+html[data-theme="ithra-app"] .modal-footer .footer-label,
+html[data-theme="ithra-app"] .check-progress,
+html[data-theme="ithra-app"] .doc-meta dt,
+html[data-theme="ithra-app"] .block-title { font-family: var(--app-sans); }
+
+/* Masthead */
+html[data-theme="ithra-app"] .ear { border: 0; padding: 0; }
+html[data-theme="ithra-app"] .ear-box {
+  border: 0; border-radius: 14px; background: rgba(139, 107, 255, .18);
+  color: var(--app-lavender); letter-spacing: .12em; font-weight: 600;
+}
+html[data-theme="ithra-app"] .ear-sep { color: #FF5E99; }
+html[data-theme="ithra-app"] .nameplate { border: 0; }
+html[data-theme="ithra-app"] .nameplate-kicker { color: var(--app-muted); letter-spacing: .16em; font-weight: 500; }
+html[data-theme="ithra-app"] .nameplate-title { color: #FFFFFF; font-weight: 800; letter-spacing: -.015em; }
+html[data-theme="ithra-app"] .np-kind { font-style: normal; font-weight: 500; color: #D9D0FF; }
+html[data-theme="ithra-app"] .site-header .rule-thick-thin,
+html[data-theme="ithra-app"] .footer-rule { border: 0; height: 1px; background: rgba(255, 255, 255, .10); }
+html[data-theme="ithra-app"] .theme-toggle {
+  display: flex; align-items: center; justify-content: center; width: 100%; height: 100%;
+  padding: 0; border: 0; background: none; cursor: pointer; border-radius: 14px;
+}
+html[data-theme="ithra-app"] .theme-toggle .logo-riso { display: none; }
+html[data-theme="ithra-app"] .theme-toggle .logo-app {
+  display: block; height: 100%; max-height: 76px; width: auto; max-width: 100%; object-fit: contain;
+  mix-blend-mode: normal; transition: transform .15s ease;
+}
+html[data-theme="ithra-app"] .theme-toggle:hover .logo-app { transform: scale(1.06); }
+html[data-theme="ithra-app"] .theme-toggle:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 3px; }
+
+/* Page heads */
+html[data-theme="ithra-app"] .page-head { border-bottom: 0; }
+html[data-theme="ithra-app"] .page-head::after { display: none; }
+html[data-theme="ithra-app"] .page-head .page-num { color: var(--app-lavender); font-weight: 700; letter-spacing: .12em; }
+html[data-theme="ithra-app"] .page-head .page-title { color: #FFFFFF; font-weight: 800; letter-spacing: -.01em; }
+html[data-theme="ithra-app"] .group-label { color: var(--app-muted); font-weight: 600; }
+html[data-theme="ithra-app"] .group-label::before, html[data-theme="ithra-app"] .group-label::after { border-top-color: rgba(255, 255, 255, .14); }
+
+/* Tiles -> squircle cards */
+html[data-theme="ithra-app"] .tiles { gap: 10px; }
+html[data-theme="ithra-app"] .tiles > .tile + .tile,
+html[data-theme="ithra-app"] .tiles > .tile,
+html[data-theme="ithra-app"] .tiles-roles > .tile,
+html[data-theme="ithra-app"] .tiles-programs > .tile,
+html[data-theme="ithra-app"] .tiles-policies > .tile,
+html[data-theme="ithra-app"] .tiles-ip > .tile,
+html[data-theme="ithra-app"] .tiles-gov > .tile,
+html[data-theme="ithra-app"] .tiles-about,
+html[data-theme="ithra-app"] .tiles-1,
+html[data-theme="ithra-app"] .tiles-programs,
+html[data-theme="ithra-app"] .partner-wrap .tiles-policies,
+html[data-theme="ithra-app"] .gov-wrap .tiles-gov,
+html[data-theme="ithra-app"] .tiles-ip { border: 0; }
+html[data-theme="ithra-app"] .tile {
+  background: linear-gradient(160deg, rgba(139, 107, 255, .30), rgba(96, 70, 210, .20));
+  border: 1.5px solid var(--app-border);
+  border-radius: 18px;
+  transition: background .15s ease, border-color .15s ease, transform .15s ease;
+}
+html[data-theme="ithra-app"] .tile::after { display: none; }
+html[data-theme="ithra-app"] .tile:hover, html[data-theme="ithra-app"] .tile:focus-visible {
+  background: #7B5CFF; border-color: #FFFFFF;
+}
+html[data-theme="ithra-app"] .tile:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 2px; }
+html[data-theme="ithra-app"] .tile-title { color: #FFFFFF; font-weight: 600; letter-spacing: 0; }
+html[data-theme="ithra-app"] .tile:hover .tile-title { color: #FFFFFF; }
+html[data-theme="ithra-app"] .tile-tag {
+  color: #EFEAFF; background: rgba(230, 220, 255, .16); border: 0; border-radius: 999px;
+  padding: 2px 9px; letter-spacing: .06em; font-weight: 600;
+}
+
+/* Icons: white line work + luminous accents (no multiply on dark) */
+html[data-theme="ithra-app"] .ico [stroke="#1A1A1D"] { stroke: #FFFFFF; }
+html[data-theme="ithra-app"] .ico [fill="#1A1A1D"] { fill: #FFFFFF; }
+html[data-theme="ithra-app"] .ico [fill="#0058B8"] { fill: #8B6BFF; }
+html[data-theme="ithra-app"] .ico [fill="#00838A"] { fill: #2EC98A; }
+html[data-theme="ithra-app"] .ico [fill="#FF5428"] { fill: #FF7A59; }
+html[data-theme="ithra-app"] .ico [fill="#F5C400"] { fill: #FFD84D; }
+html[data-theme="ithra-app"] .ico .ov { mix-blend-mode: normal; opacity: .9; }
+
+/* Quick Start hero */
+html[data-theme="ithra-app"] .qs-figure { border-right: 0; }
+html[data-theme="ithra-app"] .qs-building-art { display: none; }
+html[data-theme="ithra-app"] .qs-building-app {
+  display: block; width: 100%; height: 100%; max-width: 100%; max-height: 100%;
+  object-fit: cover; object-position: 50% 45%;
+  border-radius: 20px; border: 1px solid rgba(255, 255, 255, .14);
+  box-shadow: 0 0 0 1px rgba(139, 107, 255, .25), 0 18px 50px rgba(123, 92, 255, .35);
+}
+html[data-theme="ithra-app"] .qs-figure { position: relative; }
+html[data-theme="ithra-app"] .qs .swatches i { mix-blend-mode: normal; border-radius: 999px; }
+html[data-theme="ithra-app"] .qs .swatches i:nth-child(1) { background: #7B5CFF !important; }
+html[data-theme="ithra-app"] .qs .swatches i:nth-child(2) { background: #FF7A59 !important; }
+html[data-theme="ithra-app"] .qs .swatches i:nth-child(3) { background: #FFD84D !important; }
+html[data-theme="ithra-app"] .qs .swatches i:nth-child(4) { background: #2EC98A !important; }
+html[data-theme="ithra-app"] .qs .swatches i:nth-child(5) { background: #FF5E99 !important; }
+
+/* Floor map */
+html[data-theme="ithra-app"] .tower .floor { border-bottom: 0; gap: 8px; padding: 4px 0; }
+html[data-theme="ithra-app"] .tower .floor:first-child, html[data-theme="ithra-app"] .tower .floor:last-child { border-top: 0; border-bottom: 0; }
+html[data-theme="ithra-app"] .tower .floor-label {
+  border-right: 0; border-radius: 14px; background: rgba(255, 255, 255, .06);
+}
+html[data-theme="ithra-app"] .tower .floor-label strong { color: var(--app-lavender); font-weight: 800; }
+html[data-theme="ithra-app"] .tower .floor-rooms { gap: 8px; }
+html[data-theme="ithra-app"] .tower .room + .room { border-left: 0; }
+html[data-theme="ithra-app"] .tower .room { border-radius: 16px; }
+
+/* Programs filters: pills */
+html[data-theme="ithra-app"] .filter-name { color: var(--app-muted); font-weight: 600; }
+html[data-theme="ithra-app"] .prog-wrap .chip span {
+  border: 1px solid rgba(255, 255, 255, .22); border-radius: 999px; background: rgba(255, 255, 255, .10);
+  color: #FFFFFF; padding: 4px 11px; font-weight: 500; letter-spacing: .02em;
+}
+html[data-theme="ithra-app"] .prog-wrap .chip:hover span { border-color: #FFFFFF; color: #FFFFFF; }
+html[data-theme="ithra-app"] .prog-wrap .chip input:checked + span { background: #7B5CFF; color: #FFFFFF; border-color: #7B5CFF; }
+html[data-theme="ithra-app"] .prog-wrap .chip input:focus-visible + span { outline-color: #FFFFFF; }
+html[data-theme="ithra-app"] .filter-count { color: var(--app-muted); }
+html[data-theme="ithra-app"] .btn {
+  border-radius: 999px; border: 0; background: #7B5CFF; color: #FFFFFF; font-weight: 600; padding: 5px 14px;
+}
+html[data-theme="ithra-app"] .btn:hover { background: #8E74FF; }
+html[data-theme="ithra-app"] .aud-select { background: rgba(255, 255, 255, .10); color: #FFFFFF; border: 1px solid rgba(255, 255, 255, .22); border-radius: 999px; padding: 4px 10px; }
+html[data-theme="ithra-app"] .aud-select option { background: #1B1145; color: #FFFFFF; }
+html[data-theme="ithra-app"] #program-empty { color: var(--app-muted); }
+
+/* Operations */
+html[data-theme="ithra-app"] .ops-wrap .timeline { gap: 10px; }
+html[data-theme="ithra-app"] .ops-wrap .timeline-col {
+  background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .08); border-radius: 20px; padding: 8px 10px;
+}
+html[data-theme="ithra-app"] .ops-wrap .timeline-col + .timeline-col { border-left: 1px solid rgba(255, 255, 255, .08); }
+html[data-theme="ithra-app"] .timeline-head { border-bottom: 0; }
+html[data-theme="ithra-app"] .timeline-head h2 { color: #FFFFFF; font-weight: 700; }
+html[data-theme="ithra-app"] .tl-step { color: var(--app-lavender); font-weight: 700; }
+html[data-theme="ithra-app"] .tl-arrow { color: var(--app-lavender); }
+html[data-theme="ithra-app"] .tl-items { gap: 6px; padding-top: 4px; }
+html[data-theme="ithra-app"] .tl-items .tile + .tile { border-top: 0; }
+html[data-theme="ithra-app"] .tl-items .tile { border-radius: 14px; }
+html[data-theme="ithra-app"] .tl-items .tile::after { display: none; }
+
+/* IP rights matrix */
+html[data-theme="ithra-app"] .ip-wrap .matrix { border: 0; gap: 10px; }
+html[data-theme="ithra-app"] .matrix-col {
+  background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .08); border-radius: 20px; padding: 4px 6px 6px;
+}
+html[data-theme="ithra-app"] .matrix-col + .matrix-col { border-left: 1px solid rgba(255, 255, 255, .08); }
+html[data-theme="ithra-app"] .matrix-head { border-bottom: 0; }
+html[data-theme="ithra-app"] .matrix-head h2 { color: #FFFFFF; font-weight: 700; }
+html[data-theme="ithra-app"] .matrix-head span { color: var(--app-lavender); }
+html[data-theme="ithra-app"] .chips-col { gap: 6px; padding: 4px 4px; }
+html[data-theme="ithra-app"] .chip-btn {
+  color: #FFFFFF; background: rgba(139, 107, 255, .22); border: 1px solid rgba(255, 255, 255, .18);
+  border-radius: 999px; font-weight: 600;
+}
+html[data-theme="ithra-app"] .chip-btn + .chip-btn,
+html[data-theme="ithra-app"] .chip-btn:nth-child(even),
+html[data-theme="ithra-app"] .chip-btn:nth-child(n+3) { border-top: 1px solid rgba(255, 255, 255, .18); border-left: 1px solid rgba(255, 255, 255, .18); }
+html[data-theme="ithra-app"] .chip-btn:hover, html[data-theme="ithra-app"] .chip-btn:focus-visible { background: #7B5CFF; border-color: #FFFFFF; color: #FFFFFF; }
+
+/* Bottom tabs: dark floating pill bar with white numerals */
+html[data-theme="ithra-app"] .page-tabs ol {
+  border: 1px solid rgba(255, 255, 255, .10); border-radius: 999px; background: #0B071D; padding: 4px; gap: 4px;
+}
+html[data-theme="ithra-app"] .page-tabs li + li { border-left: 0; }
+html[data-theme="ithra-app"] .page-tabs a { border-radius: 999px; color: #FFFFFF; }
+html[data-theme="ithra-app"] .page-tabs .tab-num-img { display: none; }
+html[data-theme="ithra-app"] .page-tabs .tab-num-txt {
+  display: block; font-family: var(--app-sans); font-weight: 700; font-size: 18px; line-height: 1; color: rgba(255, 255, 255, .78);
+}
+html[data-theme="ithra-app"] .page-tabs a:hover, html[data-theme="ithra-app"] .page-tabs a:focus-visible { background: rgba(139, 107, 255, .22); color: #FFFFFF; }
+html[data-theme="ithra-app"] .page-tabs a[aria-current="page"] { background: #7B5CFF; }
+html[data-theme="ithra-app"] .page-tabs a[aria-current="page"] .tab-num-txt { color: #FFFFFF; }
+html[data-theme="ithra-app"] .page-tabs a[aria-current="page"]::after { display: none; }
+
+/* Modal: crisp white rounded sheet */
+html[data-theme="ithra-app"] .modal-backdrop { background: rgba(8, 4, 26, .62); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+html[data-theme="ithra-app"] .modal {
+  background: #FFFFFF; color: #160D3B; border: 0; border-radius: 24px; padding: 10px 8px;
+  box-shadow: 0 30px 80px rgba(5, 2, 20, .55); font-family: var(--app-sans);
+}
+html[data-theme="ithra-app"] .modal-frame { background: #FFFFFF; border: 0; }
+html[data-theme="ithra-app"] .modal-header > div::before { background: #7B5CFF; border-radius: 999px; height: 5px; }
+html[data-theme="ithra-app"] .modal-kicker { color: #6A4BE0; font-weight: 700; letter-spacing: .1em; }
+html[data-theme="ithra-app"] .modal-title { color: #160D3B; font-weight: 800; letter-spacing: -.01em; }
+html[data-theme="ithra-app"] .modal-close { background: #F1ECFF; border: 0; color: #160D3B; }
+html[data-theme="ithra-app"] .modal-close:hover { background: #7B5CFF; color: #FFFFFF; }
+html[data-theme="ithra-app"] .modal-rule { border: 0; height: 1px; background: #E8E2F5; }
+html[data-theme="ithra-app"] .modal-body { color: #241A4D; }
+html[data-theme="ithra-app"] .modal-section h3 { color: #160D3B; font-weight: 700; }
+html[data-theme="ithra-app"] .modal-section + .modal-section { border-top-color: #E8E2F5; }
+html[data-theme="ithra-app"] .facts { border-top: 0; border-bottom: 0; border-radius: 14px; overflow: hidden; background: #F4F0FA; }
+html[data-theme="ithra-app"] .facts dt, html[data-theme="ithra-app"] .facts dd { border-bottom-color: #E4DCF3; color: #241A4D; }
+html[data-theme="ithra-app"] .facts dt { color: #5B4A9E; border-right-color: #E4DCF3; font-weight: 600; }
+html[data-theme="ithra-app"] .facts dd:nth-of-type(even) , html[data-theme="ithra-app"] .facts dt:nth-of-type(even) { background: #EEE8F8; }
+html[data-theme="ithra-app"] .list-plain li::marker { color: #7B5CFF; }
+html[data-theme="ithra-app"] .ns { color: #7A719E; }
+html[data-theme="ithra-app"] .section-note { color: #5E5685; }
+html[data-theme="ithra-app"] .modal-footer { border-top-color: #E8E2F5; }
+html[data-theme="ithra-app"] .modal-footer .footer-label { color: #5B4A9E; }
+html[data-theme="ithra-app"] .check-progress { color: #5B4A9E; font-weight: 600; }
+html[data-theme="ithra-app"] .checklist li { border-bottom-color: #E8E2F5; }
+html[data-theme="ithra-app"] .checklist .check-open { color: #160D3B; }
+html[data-theme="ithra-app"] .checklist input[type="checkbox"] { accent-color: #7B5CFF; }
+html[data-theme="ithra-app"] .check-detail { background: #F4F0FA; border-radius: 12px; }
+html[data-theme="ithra-app"] .table th { background: #F1ECFF; color: #160D3B; border-color: #E4DCF3; }
+html[data-theme="ithra-app"] .table td { border-color: #E4DCF3; color: #241A4D; }
+html[data-theme="ithra-app"] .doc-meta { border-color: #E4DCF3; }
+html[data-theme="ithra-app"] .doc-meta div { border-color: #E4DCF3; }
+html[data-theme="ithra-app"] .doc-meta dt { color: #5B4A9E; }
+html[data-theme="ithra-app"] .doc-meta dd { color: #241A4D; }
+html[data-theme="ithra-app"] a { color: inherit; }
+html[data-theme="ithra-app"] .modal a { color: #160D3B; }
+
+@media (max-width: 700px) {
+  html[data-theme="ithra-app"] .sheet { border-radius: 0; border: 0; box-shadow: none; background: transparent; }
+  html[data-theme="ithra-app"] .qs-figure { border-bottom: 0; }
+  html[data-theme="ithra-app"] .tiles { gap: 7px; }
+  html[data-theme="ithra-app"] .tile { border-radius: 14px; }
+  html[data-theme="ithra-app"] .theme-toggle .logo-app { max-height: none; height: clamp(42px, 11vw, 54px); }
+  html[data-theme="ithra-app"] .page-tabs .tab-num-txt { font-size: 16px; }
+  html[data-theme="ithra-app"] .tower .floor { gap: 6px; padding: 3px 0; }
+  html[data-theme="ithra-app"] .tower .floor-rooms { gap: 6px; }
+  html[data-theme="ithra-app"] .ops-wrap .timeline { gap: 6px; }
+  html[data-theme="ithra-app"] .ops-wrap .timeline-col { padding: 4px 6px; border-radius: 16px; }
+  html[data-theme="ithra-app"] .ip-wrap .matrix { gap: 6px; }
+  html[data-theme="ithra-app"] .modal { border-radius: 22px; }
+}
+html[data-theme="ithra-app"] .chip-btn { border-radius: 14px; }
+.theme-toggle img { cursor: pointer; }
