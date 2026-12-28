@@ -476,8 +476,8 @@
       pageHead("quick-start", 1, "Quick Start"),
       h("div", { class: "qs" },
         h("figure", { class: "qs-figure" },
-          h("img", { class: "riso-art qs-building-art", src: "assets/ithra_building_icon_riso.png?v=9", width: "900", height: "494", alt: "Risograph illustration of the Ithra building with the Idea Lab highlighted in orange", decoding: "async" }),
-          h("img", { class: "qs-building-app", src: "assets/ithra_building_app_theme.jpg?v=9", width: "1000", height: "562", alt: "", "aria-hidden": "true", decoding: "async" })),
+          h("img", { class: "riso-art qs-building-art", src: "assets/ithra_building_icon_riso.png?v=10", width: "900", height: "494", alt: "Risograph illustration of the Ithra building with the Idea Lab highlighted in orange", decoding: "async" }),
+          h("img", { class: "qs-building-app", src: "assets/ithra_building_app_theme.jpg?v=10", width: "1000", height: "562", alt: "", "aria-hidden": "true", decoding: "async" })),
         h("div", { class: "qs-side" },
           h("div", { class: "tiles tiles-roles" }, D.roles.map((r) => tile({ ic: ROLE_ICONS[r.id], title: r.title, onclick: () => openRole(r) }))),
           h("div", { class: "tiles tiles-about" },
@@ -762,7 +762,7 @@
 
   function setDocumentTitle(idx) {
     document.title = lang === "ar"
-      ? tr(PAGE_TITLES[PAGES[idx].id]) + " · دليل التشغيل والسياسات"
+      ? tr(PAGE_TITLES[PAGES[idx].id]) + " · مختبر الأفكار · دليل التشغيل والسياسات"
       : PAGES[idx].label + " · Ithra Idea Lab Manual";
   }
 
@@ -800,8 +800,8 @@
     document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
       el.setAttribute("aria-label", tr(el.getAttribute("data-i18n-aria")));
     });
-    $(".np-name").textContent = lang === "ar" ? "دليل التشغيل" : "Idea Lab";
-    $(".np-kind").textContent = lang === "ar" ? "والسياسات" : "Policy Manual";
+    $(".np-name").textContent = lang === "ar" ? "مختبر الأفكار" : "Idea Lab";
+    $(".np-kind").textContent = lang === "ar" ? "دليل التشغيل والسياسات" : "Policy Manual";
     const btn = $("#lang-toggle");
     btn.replaceChildren();
     if (lang === "ar") {

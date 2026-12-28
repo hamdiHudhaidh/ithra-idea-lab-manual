@@ -4,7 +4,7 @@
     "Document control": "ضبط الوثيقة",
     "Collection Checklist": "قائمة التحقق من المقتنيات",
     "[Not specified in manual]": "[غير محدد في الدليل]",
-    "Idea Lab Policy Manual": "دليل التشغيل والسياسات",
+    "Idea Lab Policy Manual": "مختبر الأفكار · دليل التشغيل والسياسات",
     "King Abdulaziz Center for World Culture": "مركز الملك عبدالعزيز الثقافي العالمي",
     "Creativity Innovation Unit": "وحدة الإبداع والابتكار",
     "Unit Name - XX (Sequence order of the process)": "اسم الوحدة - رمز (الترتيب التسلسلي للعملية)",

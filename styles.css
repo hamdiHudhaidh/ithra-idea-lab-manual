@@ -1811,7 +1811,7 @@ html[dir="rtl"] .skip-link:focus { left: auto; right: var(--space-3); }
 html[dir="rtl"] .filter-count { direction: ltr; unicode-bidi: isolate; }
 
 @media (max-width: 700px) {
-  html[dir="rtl"] .nameplate-title { font-size: clamp(15px, 4.6vw, 21px); gap: .28em; }
+  html[dir="rtl"] .nameplate-title { font-size: clamp(13px, 3.6vw, 18px); gap: .24em; }
   html[dir="rtl"] .timeline-col:not([data-phase="Before"]) .tl-items .tile,
   html[dir="rtl"] .timeline-col:not([data-phase="Before"]) .tl-items .tile > .tile-title { text-align: center; }
 }
