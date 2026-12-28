@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr" data-theme="ithra-app">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,22 +7,35 @@
   <link rel="icon" href="data:,">
   <link rel="preload" href="fonts/PlayfairDisplay-VariableFont_wght.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="fonts/Newsreader-VariableFont_opsz,wght.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=7">
+  <link rel="stylesheet" href="styles.css?v=8">
   <script>
-    /* Restore the saved theme before first paint (no flash). ?theme=ithra-app|riso overrides and is remembered. */
+    /* Restore the saved theme and language before first paint. Query parameters override and are remembered. */
     (function () {
-      var t = null;
-      try {
-        var q = new URLSearchParams(location.search).get("theme");
-        if (q === "ithra-app" || q === "riso") { t = q; try { localStorage.setItem("ithra-manual-theme", q); } catch (e) {} }
-        else { t = localStorage.getItem("ithra-manual-theme"); }
-      } catch (e) {}
-      if (t === "ithra-app") document.documentElement.setAttribute("data-theme", "ithra-app");
+      var root = document.documentElement;
+      var params = new URLSearchParams(location.search);
+      function resolve(param, key, allowed, fallback) {
+        var q = params.get(param);
+        if (allowed.indexOf(q) !== -1) {
+          try { localStorage.setItem(key, q); } catch (e) {}
+          return q;
+        }
+        try {
+          var saved = localStorage.getItem(key);
+          if (allowed.indexOf(saved) !== -1) return saved;
+        } catch (e) {}
+        return fallback;
+      }
+      var t = resolve("theme", "ithra-manual-theme", ["ithra-app", "riso"], "ithra-app");
+      var l = resolve("lang", "ithra-manual-lang", ["en", "ar"], "en");
+      root.setAttribute("data-theme", t);
+      root.setAttribute("lang", l);
+      root.setAttribute("dir", l === "ar" ? "rtl" : "ltr");
+      if (l === "ar") document.title = "دليل سياسات مختبر الأفكار في إثراء";
     })();
   </script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
+  <a class="skip-link" href="#main" data-i18n="Skip to content">Skip to content</a>
 
   <!-- Paper-fiber grain (feTurbulence), decorative only -->
   <svg class="paper-grain" aria-hidden="true" focusable="false">
@@ -38,18 +51,18 @@
     <header class="site-header">
       <div class="masthead">
         <div class="ear ear-left">
-          <div class="ear-box"><span>Rev. 01</span><span class="ear-sep" aria-hidden="true">◆</span><span>Draft</span></div>
+          <button type="button" class="lang-toggle" id="lang-toggle" aria-label="Switch to Arabic" title="Switch to Arabic"><span lang="ar">العربية</span></button>
         </div>
 
         <div class="nameplate">
-          <p class="nameplate-kicker">King Abdulaziz Center for World Culture · Creativity Innovation Unit</p>
+          <p class="nameplate-kicker" data-i18n="King Abdulaziz Center for World Culture · Creativity Innovation Unit">King Abdulaziz Center for World Culture · Creativity Innovation Unit</p>
           <p class="nameplate-title"><span class="np-name">Idea Lab</span> <span class="np-kind">Policy Manual</span></p>
         </div>
 
         <div class="ear ear-right">
           <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch visual theme" title="Switch theme: Risograph / Ithra App" aria-pressed="false">
-            <img class="masthead-logo logo-riso" src="assets/ithra_logo_riso.png?v=2" width="256" height="313" alt="Ithra by Aramco" decoding="async">
-            <img class="masthead-logo logo-app" src="assets/ithra_logo_dark_theme.png" width="320" height="308" alt="" aria-hidden="true" decoding="async">
+            <img class="masthead-logo logo-riso" src="assets/ithra_logo_riso.png?v=8" width="256" height="313" alt="Ithra by Aramco" data-i18n-alt="Ithra by Aramco" decoding="async">
+            <img class="masthead-logo logo-app" src="assets/ithra_logo_dark_theme.png?v=8" width="320" height="308" alt="" aria-hidden="true" decoding="async">
           </button>
         </div>
       </div>
@@ -72,7 +85,7 @@
 
     <footer class="site-footer">
       <div class="rule-thick-thin footer-rule" aria-hidden="true"></div>
-      <nav class="page-tabs" aria-label="Manual pages">
+      <nav class="page-tabs" aria-label="Manual pages" data-i18n-aria="Manual pages">
         <ol id="tab-list"></ol>
       </nav>
     </footer>
@@ -87,7 +100,7 @@
             <p class="modal-kicker" id="modal-kicker"></p>
             <h2 class="modal-title" id="modal-title"></h2>
           </div>
-          <button type="button" class="modal-close" id="modal-close" aria-label="Close popup">✕</button>
+          <button type="button" class="modal-close" id="modal-close" aria-label="Close popup" data-i18n-aria="Close popup">✕</button>
         </header>
         <div class="rule-thick-thin modal-rule" aria-hidden="true"></div>
         <div class="modal-body" id="modal-body"></div>
@@ -96,7 +109,8 @@
     </div>
   </div>
 
-  <script src="data.js?v=7"></script>
-  <script src="app.js?v=7"></script>
+  <script src="data.js?v=8"></script>
+  <script src="data-ar.js?v=8"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>

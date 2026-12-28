@@ -2,8 +2,20 @@
    Hash router (6 separate pages) + reusable modal + drawer + filters + checklists. */
 (function () {
   "use strict";
-  const D = window.IL_DATA;
-  const NS = D.NS;
+  const D_EN = window.IL_DATA;
+  const D_AR = window.IL_AR.localize(D_EN);
+  let lang = document.documentElement.getAttribute("lang") === "ar" ? "ar" : "en";
+  let D = lang === "ar" ? D_AR : D_EN;
+  let NS = D.NS;
+  const tr = (v) => lang === "ar" ? window.IL_AR.translate(v) : v;
+
+  function syncQuery(name, value) {
+    const url = new URL(location.href);
+    if (url.searchParams.has(name)) {
+      url.searchParams.set(name, value);
+      history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+    }
+  }
 
   const PAGES = [
     { id: "quick-start", label: "Quick Start" },
@@ -22,14 +34,14 @@
     if (attrs) for (const [k, v] of Object.entries(attrs)) {
       if (v == null || v === false) continue;
       if (k === "class") el.className = v;
-      else if (k === "text") el.textContent = v;
+      else if (k === "text") el.textContent = tr(v);
       else if (k.startsWith("on") && typeof v === "function") el.addEventListener(k.slice(2), v);
       else if (k === "dataset") Object.assign(el.dataset, v);
-      else el.setAttribute(k, v === true ? "" : v);
+      else el.setAttribute(k, v === true ? "" : (["aria-label", "title", "alt", "placeholder"].includes(k) ? tr(v) : v));
     }
     for (const c of children.flat(Infinity)) {
       if (c == null || c === false) continue;
-      el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+      el.append(c instanceof Node ? c : document.createTextNode(String(tr(c))));
     }
     return el;
   }
@@ -52,7 +64,7 @@
   let artSeq = 0;
   function s(tag, attrs, ...kids) {
     const el = document.createElementNS(SVGNS, tag);
-    for (const [k, v] of Object.entries(attrs || {})) el.setAttribute(k, v);
+    for (const [k, v] of Object.entries(attrs || {})) el.setAttribute(k, k === "aria-label" ? tr(v) : v);
     for (const k of kids.flat()) if (k) el.append(k);
     return el;
   }
@@ -205,11 +217,34 @@
   const backdrop = $("#modal-backdrop");
   const modalEl = $("#modal");
   let lastFocus = null;
+  let modalTrigger = null;
+
+  function pathOf(el) {
+    const path = [];
+    while (el && el !== document.body) {
+      const parent = el.parentElement;
+      if (!parent) return null;
+      path.unshift(Array.prototype.indexOf.call(parent.children, el));
+      el = parent;
+    }
+    return el === document.body ? path : null;
+  }
+  function fromPath(path) {
+    if (!path) return null;
+    let el = document.body;
+    for (const i of path) {
+      el = el && el.children[i];
+    }
+    return el || null;
+  }
 
   function openModal(item) {
     lastFocus = document.activeElement;
-    $("#modal-kicker").textContent = item.kicker || "";
-    $("#modal-title").textContent = item.title || "";
+    const ev = window.event;
+    const target = ev && ev.target instanceof Element ? ev.target.closest("button, a") : null;
+    modalTrigger = target && target.closest(".page") ? target : (lastFocus && lastFocus.closest && lastFocus.closest(".page") ? lastFocus : null);
+    $("#modal-kicker").textContent = tr(item.kicker || "");
+    $("#modal-title").textContent = tr(item.title || "");
     const body = $("#modal-body");
     body.replaceChildren();
     if (item.visual) body.append(h("div", { class: "modal-visual", "aria-hidden": "true" }, risoThumb(thumbSeq++)));
@@ -244,6 +279,7 @@
     document.body.classList.remove("modal-open");
     if (restoreFocus && lastFocus && document.contains(lastFocus)) lastFocus.focus();
     lastFocus = null;
+    modalTrigger = null;
   }
 
   $("#modal-close").addEventListener("click", () => closeModal());
@@ -271,7 +307,7 @@
     checklistState[key] = checklistState[key] || new Set();
     const done = checklistState[key];
     const progress = h("span", { class: "check-progress" });
-    const update = () => { progress.textContent = done.size + " of " + items.length + " checked"; };
+    const update = () => { progress.textContent = tr(done.size + " of " + items.length + " checked"); };
     const ul = h("ul", { class: "checklist" });
     for (const it of items) {
       const cb = h("input", { type: "checkbox", id: "cb-" + it.id, "aria-label": "Mark as done: " + it.text });
@@ -386,7 +422,7 @@
     mChecklistState[key] = mChecklistState[key] || new Set();
     const done = mChecklistState[key];
     const progress = h("p", { class: "check-progress" });
-    const update = () => { progress.textContent = done.size + " of " + items.length + " checked"; };
+    const update = () => { progress.textContent = tr(done.size + " of " + items.length + " checked"); };
     const ul = h("ul", { class: "checklist" });
     for (const it of items) {
       const cb = h("input", { type: "checkbox", id: "mcb-" + it.id, "aria-label": "Mark as done: " + it.text });
@@ -440,8 +476,8 @@
       pageHead("quick-start", 1, "Quick Start"),
       h("div", { class: "qs" },
         h("figure", { class: "qs-figure" },
-          h("img", { class: "riso-art qs-building-art", src: "assets/ithra_building_icon_riso.png", width: "900", height: "494", alt: "Risograph illustration of the Ithra building with the Idea Lab highlighted in orange", decoding: "async" }),
-          h("img", { class: "qs-building-app", src: "assets/ithra_building_app_theme.jpg", width: "1000", height: "562", alt: "", "aria-hidden": "true", decoding: "async" })),
+          h("img", { class: "riso-art qs-building-art", src: "assets/ithra_building_icon_riso.png?v=8", width: "900", height: "494", alt: "Risograph illustration of the Ithra building with the Idea Lab highlighted in orange", decoding: "async" }),
+          h("img", { class: "qs-building-app", src: "assets/ithra_building_app_theme.jpg?v=8", width: "1000", height: "562", alt: "", "aria-hidden": "true", decoding: "async" })),
         h("div", { class: "qs-side" },
           h("div", { class: "tiles tiles-roles" }, D.roles.map((r) => tile({ ic: ROLE_ICONS[r.id], title: r.title, onclick: () => openRole(r) }))),
           h("div", { class: "tiles tiles-about" },
@@ -557,11 +593,16 @@
     });
     const audSel = h("select", { class: "aud-select", id: "f-audience-select", "aria-label": "Audience type" },
       h("option", { value: "", text: "All audiences" }), D.audienceFilters.map((f) => h("option", { value: f.id, text: AUD_SHORT[f.id] || f.label })));
+    if (filters.audience.size === 1) audSel.value = [...filters.audience][0];
     audSel.addEventListener("change", () => { filters.audience.clear(); if (audSel.value) filters.audience.add(audSel.value); applyFilters(); });
     const filtersBox = h("div", { class: "filters", id: "program-filters" }, audSel,
       h("div", { class: "filter-group", role: "group", "aria-label": "Age group" }, h("span", { class: "filter-name", text: "Age" }), D.ageFilters.map((f) => pill("age", f, AGE_SHORT))),
-      h("div", { class: "filter-group", role: "group", "aria-label": "Audience type" }, h("span", { class: "filter-name", text: "Audience" }), D.audienceFilters.map((f) => pill("audience", f, AUD_SHORT))),
+      h("div", { class: "filter-group filter-audience", role: "group", "aria-label": "Audience type" }, h("span", { class: "filter-name", text: "Audience" }), D.audienceFilters.map((f) => pill("audience", f, AUD_SHORT))),
       h("div", { class: "filter-bar" }, count, clear));
+    filtersBox.querySelectorAll('input[type="checkbox"]').forEach((input) => {
+      const group = input.name === "filter-age" ? "age" : "audience";
+      input.checked = filters[group].has(input.value);
+    });
     const grid = h("div", { class: "tiles tiles-programs", id: "program-grid" }, D.programs.map((p) =>
       tile({ ic: PROG_ICONS[p.id], title: PROG_SHORT[p.id] || p.name, short: PROG_NARROW[p.id] || null, tag: p.num, label: p.name, cls: "program", dataset: { program: p.id }, onclick: () => openProgram(p) })));
     // keep .card-title for compatibility with existing checks
@@ -713,26 +754,123 @@
       if (a.dataset.route === id) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
     const idx = PAGES.findIndex((p) => p.id === id);
-    document.title = PAGES[idx].label + " · Ithra Idea Lab Manual";
+    setDocumentTitle(idx);
     if (!backdrop.hidden) closeModal(false);
     window.scrollTo(0, 0);
     if (focus) { const t = $("#title-" + id); if (t) t.focus({ preventScroll: true }); }
   }
 
+  function setDocumentTitle(idx) {
+    document.title = lang === "ar"
+      ? tr(PAGE_TITLES[PAGES[idx].id]) + " · دليل سياسات مختبر الأفكار في إثراء"
+      : PAGES[idx].label + " · Ithra Idea Lab Manual";
+  }
+
   /* ---------------- Theme toggle (top-right Ithra logo) ---------------- */
-  (function themeToggle() {
+  const root = document.documentElement;
+  function syncTheme() {
     const btn = $("#theme-toggle");
     if (!btn) return;
-    const root = document.documentElement;
-    const sync = () => btn.setAttribute("aria-pressed", String(root.getAttribute("data-theme") === "ithra-app"));
-    btn.addEventListener("click", () => {
-      const next = root.getAttribute("data-theme") === "ithra-app" ? "riso" : "ithra-app";
-      if (next === "ithra-app") root.setAttribute("data-theme", "ithra-app"); else root.removeAttribute("data-theme");
-      try { localStorage.setItem("ithra-manual-theme", next); } catch (e) {}
-      sync();
+    const app = root.getAttribute("data-theme") === "ithra-app";
+    let label;
+    if (lang === "ar") label = app ? "التبديل إلى طابع طباعة الريزو" : "التبديل إلى طابع تطبيق إثراء";
+    else label = app ? "Switch to Risograph theme" : "Switch to Ithra App theme";
+    btn.setAttribute("aria-pressed", String(app));
+    btn.setAttribute("aria-label", label);
+    btn.setAttribute("title", label);
+  }
+  $("#theme-toggle").addEventListener("click", () => {
+    const next = root.getAttribute("data-theme") === "ithra-app" ? "riso" : "ithra-app";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("ithra-manual-theme", next); } catch (e) {}
+    syncQuery("theme", next);
+    syncTheme();
+  });
+
+  /* ---------------- Language toggle (top-left) ---------------- */
+  function syncLanguage() {
+    root.setAttribute("lang", lang);
+    root.setAttribute("dir", lang === "ar" ? "rtl" : "ltr");
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      el.textContent = tr(el.getAttribute("data-i18n"));
     });
-    sync();
-  })();
+    document.querySelectorAll("[data-i18n-alt]").forEach((el) => {
+      el.setAttribute("alt", tr(el.getAttribute("data-i18n-alt")));
+    });
+    document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
+      el.setAttribute("aria-label", tr(el.getAttribute("data-i18n-aria")));
+    });
+    $(".np-name").textContent = lang === "ar" ? "دليل سياسات" : "Idea Lab";
+    $(".np-kind").textContent = lang === "ar" ? "مختبر الأفكار" : "Policy Manual";
+    const btn = $("#lang-toggle");
+    btn.replaceChildren();
+    if (lang === "ar") {
+      btn.append(h("span", { class: "lang-long", text: "English", lang: "en" }), h("span", { class: "lang-short", text: "EN", lang: "en" }));
+      btn.setAttribute("aria-label", "التبديل إلى اللغة الإنجليزية");
+      btn.setAttribute("title", "التبديل إلى اللغة الإنجليزية");
+    } else {
+      btn.append(h("span", { text: "العربية", lang: "ar" }));
+      btn.setAttribute("aria-label", "Switch to Arabic");
+      btn.setAttribute("title", "Switch to Arabic");
+    }
+    $("#modal-close").setAttribute("title", tr("Close popup"));
+    syncTheme();
+  }
+
+  $("#lang-toggle").addEventListener("click", () => {
+    const wasOpen = !backdrop.hidden;
+    const triggerPath = wasOpen ? pathOf(modalTrigger || lastFocus) : null;
+    const focusPath = pathOf(document.activeElement);
+    const focusedId = document.activeElement && document.activeElement.id;
+    const scrollY = window.scrollY;
+    const modalScroll = $("#modal").scrollTop;
+    const bodyScroll = $("#modal-body").scrollTop;
+    const expanded = [...document.querySelectorAll("#modal .check-open")].map((b) => b.getAttribute("aria-expanded") === "true");
+
+    lang = lang === "ar" ? "en" : "ar";
+    D = lang === "ar" ? D_AR : D_EN;
+    NS = D.NS;
+    try { localStorage.setItem("ithra-manual-lang", lang); } catch (e) {}
+    syncQuery("lang", lang);
+    syncLanguage();
+
+    const id = currentRoute();
+    for (const key of Object.keys(rendered)) {
+      if (key !== id) {
+        $("#page-" + key).replaceChildren();
+        delete rendered[key];
+      }
+    }
+    renderers[id]();
+    rendered[id] = true;
+    buildNav();
+    document.querySelectorAll(".page-tabs a").forEach((link) => {
+      if (link.dataset.route === id) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    });
+    setDocumentTitle(PAGES.findIndex((p) => p.id === id));
+
+    if (wasOpen) {
+      const trigger = fromPath(triggerPath);
+      if (trigger) {
+        trigger.focus({ preventScroll: true });
+        trigger.click();
+        [...document.querySelectorAll("#modal .check-open")].forEach((b, i) => {
+          if (expanded[i] && b.getAttribute("aria-expanded") !== "true") b.click();
+        });
+        const restored = (focusedId && document.getElementById(focusedId)) || fromPath(focusPath);
+        if (restored && modalEl.contains(restored)) restored.focus({ preventScroll: true });
+        else $("#modal-close").focus({ preventScroll: true });
+        $("#modal").scrollTop = modalScroll;
+        $("#modal-body").scrollTop = bodyScroll;
+      }
+    } else {
+      $("#lang-toggle").focus({ preventScroll: true });
+    }
+    window.scrollTo(0, scrollY);
+  });
+
+  syncLanguage();
 
   buildNav();
   if (!location.hash) history.replaceState(null, "", "#quick-start");
